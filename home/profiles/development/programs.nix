@@ -6,7 +6,6 @@
 
 {
   imports = [
-    ../../programs/atuin.nix
     ../../programs/bat.nix
     ../../programs/direnv.nix
     ../../programs/fastfetch.nix

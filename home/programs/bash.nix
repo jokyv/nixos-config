@@ -173,7 +173,6 @@
       # Initialize external programs and utilities
       eval "$(starship init bash)"
       source_if_exists $HOME/.bash-preexec.sh
-      eval "$(atuin init bash)"
       eval "$(uv generate-shell-completion bash)"
       eval "$(zoxide init bash)"
 
