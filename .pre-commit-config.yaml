@@ -1,6 +1,6 @@
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.9.6
+    rev: v0.17.6
     hooks:
       - id: ruff-format
 
@@ -38,7 +38,7 @@ repos:
   #       pass_filenames: false # ty usually checks the whole project
 
   - repo: https://github.com/crate-ci/typos
-    rev: v1.29.4
+    rev: v1.52.2
     hooks:
       - id: typos
         # Exclude generated files and data directories
@@ -67,14 +67,14 @@ repos:
   #       args: ['--baseline', '.secrets.baseline']
 
   - repo: https://github.com/pycqa/bandit
-    rev: 1.9.2
+    rev: 1.9.4
     hooks:
       - id: bandit
         args: ["-q", "--severity-level=high", "--exit-zero"]
         exclude: ^tests/
 
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v5.0.0
+    rev: v6.0.0
     hooks:
       # Check for large files
       - id: check-added-large-files
@@ -100,7 +100,7 @@ repos:
 
   # Conventional Commits enforcement
   - repo: https://github.com/commitizen-tools/commitizen
-    rev: v4.4.1
+    rev: v4.20.1
     hooks:
       - id: commitizen
         stages: [commit-msg]

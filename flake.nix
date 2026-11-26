@@ -164,6 +164,8 @@
       devShells.${system}.default = pkgs.mkShell {
         packages = with pkgs; [
           just
+          pre-commit
+          dprint
           deadnix
           statix
           nix-diff
