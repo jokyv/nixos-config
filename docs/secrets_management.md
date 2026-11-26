@@ -113,3 +113,19 @@ sops -d secrets.enc.yaml
 ```
 
 > The `.sops.yaml` config handles key selection automatically — no need for `--age` flags.
+
+### Rotate the SOPS data key
+
+Run `just rotate-secrets` from the repository root. SOPS generates a new data key,
+re-encrypts the same values, and saves the result in `secrets.enc.yaml`. The same
+private age key can still decrypt the file.
+
+This does not replace a compromised age key or rotate the credentials stored in
+SOPS. If an age key is compromised, replace its recipient in `.sops.yaml` and in
+`secrets.enc.yaml`, then rotate the data key before storing replacement
+credentials. Revoke any exposed credentials separately. Old copies encrypted
+for the compromised key can still be decrypted with it.
+
+To test the recipe without touching real secrets, run `bash tests/rotate-secrets.sh`
+from the repository root with `just`, `sops`, and `age-keygen` installed. The test
+uses a temporary directory, a throwaway age key, and dummy values.
