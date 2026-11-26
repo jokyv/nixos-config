@@ -9,6 +9,20 @@
   programs.firefox = {
     enable = true;
     configPath = "${config.xdg.configHome}/mozilla/firefox";
+
+    policies.ExtensionSettings = {
+      # Vimium
+      "{d7742d87-e61d-4b78-b8a1-b469842139fa}" = {
+        installation_mode = "force_installed";
+        install_url = "https://addons.mozilla.org/firefox/downloads/latest/vimium-ff/latest.xpi";
+      };
+      # Sidebery
+      "{3c078156-979c-498b-8990-85f7987dd929}" = {
+        installation_mode = "force_installed";
+        install_url = "https://addons.mozilla.org/firefox/downloads/latest/sidebery/latest.xpi";
+      };
+    };
+
     # extensions = with pkgs.nur.repos.rycee.firefox-addons; [
     #   bitwarden
     #   darkreader
@@ -33,8 +47,6 @@
       #   auto-tab-discard # increase browser speed and reduce memory when too many open tabs
 
       #   #   # bitwarden
-      #   #   # vimium # navigate like vim
-      #   #   # sidebery # vertical tabs tree and bookmarks
       # ];
 
       search = {
