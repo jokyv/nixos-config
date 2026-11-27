@@ -8,6 +8,7 @@
   imports = [
     ../programs/brave.nix
     ../programs/firefox.nix
+    ../programs/herdr-desktop.nix
     ../programs/stylix.nix
     ../programs/effects.nix
     ../programs/starship.nix

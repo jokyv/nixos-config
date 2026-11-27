@@ -13,10 +13,10 @@ The repository separates system configurations from standalone Home Manager conf
 | `jokyv@nixos-gnome-gaming`      | jokyv | This PC, GNOME      | Gaming profile (`just gnome-game`)                                           |
 | `jokyv@nixos-gnome`             | jokyv | x86_64 Linux, GNOME | Portable CLI settings; no GNOME-specific settings yet                        |
 | `dora@nixos-gnome`              | dora  | x86_64 Linux, GNOME | Minimal scaffold; no GNOME settings or user packages yet                     |
-| `jokyv@mac-hm`                  | jokyv | Apple Silicon macOS | Shared development CLI and Herdr (`just mac-dev`)                            |
+| `jokyv@mac-hm`                  | jokyv | Apple Silicon macOS | Shared development CLI (`just mac-dev`)                                      |
 | `gaming`                        | jokyv | x86_64 Linux        | Existing gaming configuration                                                |
 
-Jokyv's Niri development, GNOME development, and Apple Silicon profiles share the terminal tools in `home/profiles/cli.nix` and personal Git, Helix, fd, ripgrep, fzf, zoxide, and Starship settings through `home/users/jokyv.nix`. The Mac uses modern Nix Bash in Terminal and Herdr without changing the macOS login shell. It does not load the Linux Git credential helper, external Git aliases/template, Linux shell scripts, or secrets services. Bun, Node, Pi, and OMP are installed separately; see [Apple Silicon setup](installation.md#apple-silicon-imac-home-manager).
+Jokyv's Niri development, GNOME development, and Apple Silicon profiles share the terminal tools in `home/profiles/cli.nix` and personal Git, Helix, fd, ripgrep, fzf, zoxide, and Starship settings through `home/users/jokyv.nix`. The Mac uses modern Nix Bash in Terminal without changing the macOS login shell. It does not load the Linux Git credential helper, external Git aliases/template, Linux shell scripts, or secrets services. Bun, Node, Pi, and OMP are installed separately; see [Apple Silicon setup](installation.md#apple-silicon-imac-home-manager).
 
 The standalone minimal GNOME profile `jokyv@nixos-gnome` is not the PC GNOME development profile. Dora's profile (`home/users/dora.nix`) is intentionally minimal and does not inherit Jokyv's Git identity or tools. Review managed dotfile conflicts and package differences before switching profiles.
 

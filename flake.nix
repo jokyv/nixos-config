@@ -64,11 +64,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    herdr = {
-      url = "github:herdrdev/herdr/v0.8.2";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     lig = {
       url = "github:KevenGoncalves/lig";
       inputs.nixpkgs.follows = "nixpkgs";

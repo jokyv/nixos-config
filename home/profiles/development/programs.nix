@@ -7,7 +7,6 @@
 {
   imports = [
     ../cli.nix
-    ../../programs/herdr-desktop.nix
     ../../programs/nh.nix
     ../../programs/obsidian.nix
     ../../programs/zathura.nix

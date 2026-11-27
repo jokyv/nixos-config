@@ -59,7 +59,10 @@
       ];
       desktopTools =
         config: builtins.filter (name: builtins.elem name (packageNames config)) waylandTools;
+      herdrDesktopSettings = config: config.xdg.configFile."herdr-app/settings.json".text;
     in
+    assert herdrDesktopSettings niriDev == herdrDesktopSettings ng;
+    assert herdrDesktopSettings gd == herdrDesktopSettings gg;
     assert builtins.all (config: desktopTools config == waylandTools) [
       niriDev
       ng
@@ -122,7 +125,6 @@
         "direnv"
         "dprint"
         "gh"
-        "herdr"
         "just"
         "lig"
         "uv"
@@ -130,26 +132,20 @@
       ];
       hasCommonTools =
         config: builtins.all (name: builtins.elem name (packageNames config)) commonCommands;
-      herdrConfig =
+      hasNoHerdrCli =
         config:
-        builtins.fromTOML (
-          builtins.unsafeDiscardStringContext config.home.file.".config/herdr/config.toml".text
-        );
-      sharedHerdrConfig =
-        config:
-        let
-          settings = herdrConfig config;
-        in
-        settings // { terminal = builtins.removeAttrs settings.terminal [ "default_shell" ]; };
+        !(builtins.elem "herdr" (packageNames config)) && !(config.home.file ? ".config/herdr/config.toml");
     in
     assert builtins.all hasCommonTools [
       niri
       gnome
       mac
     ];
-    assert sharedHerdrConfig niri == sharedHerdrConfig gnome;
-    assert sharedHerdrConfig niri == sharedHerdrConfig mac;
-    assert (herdrConfig mac).terminal.default_shell == pkgs.lib.getExe mac.programs.bash.package;
+    assert builtins.all hasNoHerdrCli [
+      niri
+      gnome
+      mac
+    ];
     assert builtins.all
       (
         config:

@@ -10,7 +10,6 @@
     ../programs/bat.nix
     ../programs/direnv.nix
     ../programs/fastfetch.nix
-    ../programs/herdr.nix
     ../programs/lig.nix
     ../programs/ruff.nix
     ../programs/ty.nix

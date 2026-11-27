@@ -110,7 +110,7 @@ Complete documentation is available in the [`docs/`](docs/) directory:
 
 ## Nix on macOS
 
-The `jokyv@mac-hm` profile uses standalone Home Manager on Apple Silicon. It shares Herdr, Bash, Helix, Git, and the portable development CLI with Linux, without Wayland or system-level macOS settings. See [Apple Silicon iMac installation](docs/installation.md#apple-silicon-imac-home-manager) for the build, activation, and manual tool setup. Native iMac validation is still required.
+The `jokyv@mac-hm` profile uses standalone Home Manager on Apple Silicon. It shares Bash, Helix, Git, and the portable development CLI with Linux, without Wayland or system-level macOS settings. See [Apple Silicon iMac installation](docs/installation.md#apple-silicon-imac-home-manager) for the build, activation, and manual tool setup. Native iMac validation is still required.
 
 ## License
 

@@ -24,7 +24,7 @@ The iMac uses **standalone Home Manager**, not the NixOS installer below. It doe
      --no-link --print-out-paths '.#homeConfigurations."jokyv@mac-hm".activationPackage')
    ```
 
-3. Back up or reconcile existing managed dotfiles (including Bash, Git, and Herdr settings). When ready, apply the successful build from the same shell:
+3. Back up or reconcile existing managed dotfiles (including Bash and Git settings). When ready, apply the successful build from the same shell:
 
    ```sh
    "$generation/activate"
@@ -38,9 +38,8 @@ The iMac uses **standalone Home Manager**, not the NixOS installer below. It doe
    "$bash_package/bin/bash" -l
    ```
 
-   Herdr opens new panes with this Bash automatically. Herdr's terminal configuration is shared with Linux; Niri, Wayland tools, and the Herdr desktop app are not installed by the Mac profile.
-5. Install [Bun](https://bun.com/docs/installation), [Node.js](https://nodejs.org/en/download), [Pi](https://www.npmjs.com/package/@earendil-works/pi-coding-agent), and [OMP](https://github.com/can1357/oh-my-pi) separately using their installation instructions. The profile adds `~/.bun/bin` to the Bash path. Migrate any needed personal scripts, templates, projects, and Herdr worktrees separately; shell startup does not require `~/scripts` or `~/dot`. Set up credentials on the Mac without storing them in this repo.
-6. In a managed Bash session, verify `herdr --help`, `gh --version`, `uv --version`, and `command -v bun node pi omp`. Open a new Herdr pane and check that `echo "$BASH_VERSION"` reports modern Bash and that `Ctrl-R` opens Lig history. The profile has been evaluated on Linux; this native check is still required before relying on it.
+5. Install [Bun](https://bun.com/docs/installation), [Node.js](https://nodejs.org/en/download), [Pi](https://www.npmjs.com/package/@earendil-works/pi-coding-agent), and [OMP](https://github.com/can1357/oh-my-pi) separately using their installation instructions. The profile adds `~/.bun/bin` to the Bash path. Migrate any needed personal scripts, templates, and projects separately; shell startup does not require `~/scripts` or `~/dot`. Set up credentials on the Mac without storing them in this repo.
+6. In a managed Bash session, verify `gh --version`, `uv --version`, and `command -v bun node pi omp`. Check that `echo "$BASH_VERSION"` reports modern Bash and that `Ctrl-R` opens Lig history. The profile has been evaluated on Linux; this native check is still required before relying on it.
 
 After the first activation, pull the repo and run `just mac-dev` from the checkout to apply updates. To build before activating, use steps 2–3 instead. See [configuration structure](configuration-structure.md) for Linux and Mac profile differences.
 
