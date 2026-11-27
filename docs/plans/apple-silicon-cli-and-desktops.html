@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Apple Silicon CLI parity and desktop separation</title>
+</head>
+<body>
+  <details id="metadata"><summary>Plan metadata</summary>
+    <dl>
+      <dt>Created</dt><dd>2026-11-26</dd>
+      <dt>Modified</dt><dd>2026-11-27</dd>
+      <dt>Questionable</dt><dd>Configuration work approved. Native iMac validation remains outstanding.</dd>
+      <dt>Agents</dt><dd>Pi coding assistant</dd>
+      <dt>Sessions</dt><dd>Current conversation: iMac migration and shared terminal tools.</dd>
+      <dt>Commits</dt><dd>Investigation baseline: <code>358da84</code>. No implementation commits.</dd>
+      <dt>Back references</dt><dd><a href="https://github.com/jokyv/nixos-config/issues/46">#46: configuration ownership</a>; <a href="../configuration-structure.md">current profile structure</a>.</dd>
+      <dt>Forward references</dt><dd>None yet.</dd>
+      <dt>Amendments</dt><dd>2026-11-26: Confirmed that Nautilus stays on Niri; Evince is still undecided.<br>2026-11-26: Confirmed Evince is GNOME-only; keep Zathura on Niri.<br>2026-11-26: Execution requested. Captured and compared the baseline; paused before configuration edits to confirm account, shell, external tools, and GNOME defaults.<br>2026-11-26: Confirmed Mac account, modern Bash, manual tool installs, and GNOME's native terminal; installation and profile documentation are part of the implementation.<br>2026-11-27: Approved the default Cargo location on both platforms. Removed the override and added <code>~/.cargo/bin</code> to PATH. The new assertion failed before the fix and passed afterward; evaluation also confirmed both gaming profiles use the default. Existing Cargo data was left untouched.<br>2026-11-27: Removed duplicate Bash initialization on both platforms; Home Manager owns Starship and zoxide, and the Lig module orders its post-hook after them. Generated startup checks passed for the five affected profiles. A Linux PTY with a disposable home verified prompt startup, zoxide, the personal-hook seam, uv completions and Lig Ctrl-R without Bash's fallback. The full Linux <code>just test</code> suite passed again.</dd>
+    </dl>
+  </details>
+
+  <h1>Apple Silicon CLI parity and desktop separation</h1>
+  <h2>Purpose</h2>
+  <p>Make the Apple Silicon iMac (<code>aarch64-darwin</code>) feel like the existing NixOS development terminal: same portable commands and personal Herdr workflow, without pulling in Linux desktop or system configuration. Keep current Linux profiles working and account for every intentional omission or replacement.</p>
+
+  <h2>Problem</h2>
+  <p>The existing <code>jokyv@mac-hm</code> profile shares Git, Helix, Starship, fd, ripgrep, fzf and zoxide, but not Herdr or most development tools. Herdr's terminal config and Stylix-dependent GUI settings live in the same module. The Niri and GNOME development profiles share a Linux core that also installs Foot, Niri workflow utilities and forced Wayland environment variables on GNOME. Some applications with GNOME names are installed on Niri today.</p>
+
+  <h2>Solution</h2>
+  <pre>Jokyv's user settings + a shared terminal development profile
+├── NixOS Niri dev  + Linux desktop basics + Niri workflow
+├── NixOS GNOME dev + Linux desktop basics + GNOME defaults
+└── Apple Silicon   + macOS shell integration, no Linux desktop</pre>
+  <p>Reuse the same program modules rather than maintaining a Mac copy of each config. Keep desktop selection at profile composition, not in each portable command. Keep gaming lean and preserve the separate minimal GNOME outputs, Dora's user isolation, existing output names and aliases. GNOME may still run on Wayland; moving Niri-specific tools does not disable GNOME Wayland.</p>
+
+  <h3>Migration checklist to review</h3>
+  <p>This is an initial classification, not an exhaustive inventory. Phase 1 checks it against the evaluated outputs and the terminal workflows you actually use.</p>
+  <table>
+    <thead><tr><th scope="col">Disposition</th><th scope="col">What it covers</th></tr></thead>
+    <tbody>
+      <tr><td>Keep and share</td><td>Herdr CLI and terminal config; Git, Helix, Starship, fd, ripgrep, fzf, zoxide, Bat, Yazi, direnv, bottom and just; development tools such as gh, eza, jq/jaq, uv, Python packages, Rust tools, dprint, pre-commit and language servers. Lig has an Apple Silicon package; verify its Bash integration natively. Include portable NixOS system utilities actually used in the terminal after reviewing the inventory; do not copy the whole system package list.</td></tr>
+      <tr><td>Adapt or replace</td><td>Separate portable Bash settings from Linux aliases and scripts. Decide how to handle clipboard helpers, GNU/BSD command differences, and Linux-only commands you use. The locked package metadata does not support <code>trashy</code> on Apple Silicon; only pick a Mac replacement if needed. Git's commit template and audit alias refer to <code>~/dot</code> and <code>~/scripts</code>; bring the reviewed dependencies over or explicitly replace them.</td></tr>
+      <tr><td>Keep on the intended Linux profile</td><td>Niri, Noctalia, Foot, grim/slurp, swappy, cliphist, wl-clipboard, wtype, wlsunset and Niri-specific environment flags. Keep Nautilus on both Niri and GNOME as a shared Linux GUI app. Keep Evince on GNOME only and preserve Zathura on Niri. Review any other shared GUI apps before moving them. GNOME gets its own desktop defaults, not Niri's. Keep the Herdr GUI separate from the terminal program; preserve its current Linux settings.</td></tr>
+      <tr><td>Migrate separately</td><td>Bun, Node, Pi and OMP are outside the current Mac profile's package management; choose whether to manage them here or document their install. Personal scripts, dotfiles, projects, Herdr sessions/worktrees and credentials are not transferred by applying a profile. Do not copy SSH/SOPS private keys or Git credentials through this repo.</td></tr>
+      <tr><td>Intentionally omit on macOS</td><td>Wayland desktop tooling, Steam/gaming policy, PipeWire tools such as pwvucontrol, systemd user services (including notes sync and prefetch), and NixOS hardware/host policy. No nix-darwin, Intel Mac support, Nixpkgs upgrade or system shell change in this plan.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Relevant files</h2>
+  <h3>Existing files</h3>
+  <ul>
+    <li><a href="../../flake.nix"><code>flake.nix</code></a>; <a href="../../home/users/jokyv.nix"><code>home/users/jokyv.nix</code></a> and <a href="../../home/users/bun-shell.nix"><code>bun-shell.nix</code></a>: profile composition, user settings and shell setup.</li>
+    <li><a href="../../home/programs/herdr.nix"><code>home/programs/herdr.nix</code></a>, <a href="../../home/programs/lig.nix"><code>lig.nix</code></a> and <a href="../../home/programs/bash.nix"><code>bash.nix</code></a>: terminal configuration and current platform dependencies.</li>
+    <li><a href="../../home/core"><code>home/core/</code></a>, <a href="../../home/profiles/development"><code>home/profiles/development/</code></a> and <a href="../../hosts/jokyv/packages.nix"><code>hosts/jokyv/packages.nix</code></a>: shared and Linux-specific package inventory.</li>
+    <li><a href="../../checks/default.nix"><code>checks/default.nix</code></a> and <a href="../../justfile"><code>justfile</code></a>: profile, alias and user-isolation checks. <a href="../configuration-structure.md"><code>docs/configuration-structure.md</code></a>: update the profile map after implementation.</li>
+  </ul>
+  <h3>Proposed new files</h3>
+  <ul>
+    <li><code>home/profiles/cli.nix</code>: one import for the portable development CLI.</li>
+    <li><code>home/programs/herdr-desktop.nix</code>: separate the existing GUI settings from the CLI.</li>
+    <li><code>home/desktops/niri.nix</code> and, if needed for real GNOME defaults, <code>home/desktops/gnome.nix</code>. Do not add an empty wrapper.</li>
+  </ul>
+
+  <h2>Implementation phases</h2>
+  <section class="phase" id="phase-1">
+    <h3>1. Record what must carry over</h3>
+    <ol>
+      <li>[x] Capture the Linux and Mac Home Manager baseline: packages, managed files, session variable names and activation derivation paths. Also inspect the NixOS system package list for tools used from the terminal. Evidence: the phase commands evaluated all seven profiles and the system inventory at <code>/tmp/tmp.NzlOeYrWFr</code> on 2026-11-26; no activation or native build was run.</li>
+      <li>[x] Reviewed the inventory and confirmed the checklist decisions below. Both Linux development profiles share 121 named packages (including GUI packages and internals); the Mac profile has 11. Apple Silicon has modern Bash; the pinned Linux GNOME system includes GNOME Console. Preserve unclassified Linux packages in place, not as silent removals.</li>
+    </ol>
+    <h4>Testing strategy</h4>
+    <p>Use the public Home Manager outputs as the comparison point. Store snapshots outside the repo and re-use the same shell for the snapshot commands. Capture names, not secret values or file contents. A package evaluating does not prove it builds or works on the Mac.</p>
+    <h4>Validation commands</h4>
+    <pre><code>inventory=$(mktemp -d)
+snapshot() {
+  local dest=$1 profile ref
+  mkdir -p "$dest" || return
+  for profile in jokyv@nixos-niri-development jokyv@nixos-gnome-development \
+                 jokyv@nixos-niri-gaming jokyv@nixos-gnome-gaming \
+                 jokyv@nixos-gnome dora@nixos-gnome jokyv@mac-hm; do
+    ref="path:.#homeConfigurations.\"$profile\""
+    nix --accept-flake-config eval --json "$ref.config" --apply 'c: {
+      packages = builtins.sort builtins.lessThan (map (p: p.pname or p.name) c.home.packages);
+      files = builtins.attrNames c.home.file;
+      sessionVariableNames = builtins.attrNames c.home.sessionVariables;
+    }' &gt;"$dest/$profile.json" || return
+    nix --accept-flake-config eval --raw "$ref.activationPackage.drvPath" \
+      &gt;"$dest/$profile.drv" || return
+  done
+}
+snapshot "$inventory/before"
+nix --accept-flake-config eval --json 'path:.#nixosConfigurations.nixos.config.environment.systemPackages' \
+  --apply 'ps: builtins.sort builtins.lessThan (map (p: p.pname or p.name) ps)' \
+  &gt;"$inventory/nixos-system-packages.json"
+printf '%s\n' "$inventory"</code></pre>
+  </section>
+
+  <section class="phase" id="phase-2">
+    <h3>2. Share the terminal profile and Herdr</h3>
+    <ol>
+      <li>[x] Split the Herdr CLI package and TOML settings from the GUI settings. Evidence: the evaluated-output check failed first because Herdr was missing on macOS, then built successfully after the split. All three outputs share the terminal settings; the Mac activation derivation evaluates without the GUI module.</li>
+      <li>[x] Built and wired the portable profile into the Niri, GNOME and macOS development outputs. Evidence: at <code>/tmp/tmp.NzlOeYrWFr/after-cli</code> each Linux output retains its baseline package-name, managed-file and variable-name sets; the Mac gains 56 unique package names and its activation derivation evaluates. Herdr selects the Nix Bash executable only on macOS.</li>
+      <li>[x] Added shared-tool, Herdr TOML, Bash/Lig and macOS desktop exclusion assertions. Evidence: both <code>portable-cli</code> and <code>portable-bun</code> built; <code>diff -ru</code> on inventory data changed only the Mac profile.</li>
+    </ol>
+    <h4>Testing strategy</h4>
+    <p>Compare the new inventory against the baseline. The Mac gains the approved tools. The two Linux development outputs keep their existing packages and settings except for explicitly reviewed changes; other outputs are not expanded. Validate Darwin derivation evaluation on Linux, not a Darwin build.</p>
+    <h4>Validation commands</h4>
+    <pre><code>snapshot "$inventory/after-cli"
+diff -ru --exclude='*.drv' "$inventory/before" "$inventory/after-cli" || test "$?" -eq 1
+nix --accept-flake-config build --no-link \
+  'path:.#checks.x86_64-linux.portable-cli' 'path:.#checks.x86_64-linux.portable-bun'
+nix --accept-flake-config eval --raw 'path:.#homeConfigurations."jokyv@mac-hm".activationPackage.drvPath'</code></pre>
+    <p>Review all inventory differences; an expected diff exit of 1 is not approval to accept unexplained changes.</p>
+  </section>
+
+  <section class="phase" id="phase-3">
+    <h3>3. Separate Niri and GNOME desktop settings</h3>
+    <ol>
+      <li>[x] Moved the Niri workflow tools, Wayland flags and Foot/Kitty into the Niri desktop selection. Evidence: the desktop check first failed on GNOME's inherited tools, then built after the move; Niri's evaluated terminal remains Foot.</li>
+      <li>[x] Selected GNOME Console and preserved GNOME's Firefox associations. Evaluated both development outputs: GNOME uses <code>kgx</code> and has Evince; Niri uses Foot, retains Kitty and Zathura, and no longer has Evince. Both have Nautilus.</li>
+      <li>[x] Extended the desktop checks and updated the profile map and installation guide. Evidence: the three desktop checks built. The inventory comparison at <code>/tmp/tmp.NzlOeYrWFr/after-desktops</code> shows only removal of Niri tools, Foot/Kitty and Wayland flags from GNOME and Evince from Niri development.</li>
+    </ol>
+    <h4>Testing strategy</h4>
+    <p>Only the agreed Niri-only tools and defaults should disappear from GNOME. Check that GNOME development still includes Evince, Niri development has Zathura but not Evince, and both keep Nautilus. No unexpected changes to the Niri or Mac inventories. Preserve the Dora host policy and both standalone GNOME profiles. Check the active terminal, screenshots and clipboard at the next approved Linux desktop switch, not during evaluation.</p>
+    <h4>Validation commands</h4>
+    <pre><code>snapshot "$inventory/after-desktops"
+diff -ru --exclude='*.drv' "$inventory/after-cli" "$inventory/after-desktops" || test "$?" -eq 1
+nix --accept-flake-config build --no-link \
+  'path:.#checks.x86_64-linux.desktop-profiles' \
+  'path:.#checks.x86_64-linux.desktop-sessions' \
+  'path:.#checks.x86_64-linux.gnome-policy'</code></pre>
+  </section>
+
+  <section class="phase" id="phase-4">
+    <h3>4. Validate on the iMac before relying on it</h3>
+    <ol>
+      <li>[!] Build the Home Manager generation on the iMac without applying it, after confirming the account path. The Mac activation derivation evaluated on the Linux workstation, but no Darwin host is available from this session; native build and dotfile review remain outstanding.</li>
+      <li>[ ] With separate approval to activate, verify a new managed terminal session: Herdr starts with the shared settings, Bash completions and Lig history work, and the approved tools and AI CLI dependencies resolve on PATH. Test the chosen workflow for external scripts and Git authentication without copying credentials into the repo.</li>
+    </ol>
+    <h4>Testing strategy</h4>
+    <p>Run the build natively, not through Rosetta. Activation and the interactive smoke test are owner-approved steps. Until the native build and smoke test are recorded, Mac runtime parity is unverified.</p>
+    <h4>Validation commands</h4>
+    <pre><code># On the iMac, before activation (account path is subject to review):
+test "$(uname -m)" = arm64
+test "$HOME" = /Users/jokyv
+nix --accept-flake-config build --no-link 'path:.#homeConfigurations."jokyv@mac-hm".activationPackage'
+
+# In the new managed Bash session after an approved activation:
+(
+  set -e
+  for cmd in herdr git hx starship fzf rg gh uv lig; do command -v "$cmd"; done
+  herdr --help
+  uv --version
+  gh --version
+)</code></pre>
+  </section>
+
+  <h2>Validation</h2>
+  <p>Complete only after the phase checks pass, inventory differences are approved, and native validation is recorded. Run the existing suite from a Git-visible checkout of the implementation on Linux; it should evaluate the Mac profile without building it. Do not activate a profile or push changes as part of automated validation.</p>
+  <p><strong>2026-11-26 evidence:</strong> <code>just test</code> passed in the dev shell on Linux, including all flake checks, activation derivation evaluations and alias/user assertions. Staged formatting and pre-commit checks passed. Native iMac build and activation are not yet verified.</p>
+  <pre><code>nix --accept-flake-config develop --command just test
+git diff --check &amp;&amp; git diff --cached --check</code></pre>
+
+  <h2>Questions and answers</h2>
+  <section id="questions">
+    <ul>
+      <li><strong>Target:</strong> Apple Silicon, output <code>jokyv@mac-hm</code>, home <code>/Users/jokyv</code>.</li>
+      <li><strong>Shell:</strong> Use modern Nix Bash in Terminal and Herdr, without changing the macOS login shell.</li>
+      <li><strong>External tools and files:</strong> Document separate installs for Bun, Node, Pi and OMP. Migrate <code>~/dot</code> and <code>~/scripts</code> separately; neither is required for Mac startup.</li>
+      <li><strong>GNOME defaults:</strong> Use GNOME Console (<code>kgx</code>), already provided by the GNOME system. Keep Kitty available on Niri, not in the GNOME profile. Nautilus stays on both desktops; Evince is GNOME-only, and Zathura stays on Niri.</li>
+      <li><strong>Scope:</strong> Proceed with the shared CLI and desktop split, plus installation and profile documentation. Do not activate or change either machine's system configuration.</li>
+    </ul>
+  </section>
+
+  <h2>Notes</h2>
+  <section id="notes">
+    <p>The current Apple Silicon activation derivation evaluates. The locked Herdr and Lig inputs provide Apple Silicon packages. These are investigation results, not evidence of a Mac build or a working new profile. The unrelated local PipeWire documentation edits are outside this plan. Do not infer that completing this plan closes all of <a href="https://github.com/jokyv/nixos-config/issues/46">#46</a>; <a href="https://github.com/jokyv/nixos-config/issues/40">nix-darwin evaluation (#40)</a> is also separate.</p>
+  </section>
+</body>
+</html>

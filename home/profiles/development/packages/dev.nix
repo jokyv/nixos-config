@@ -5,9 +5,6 @@
     # NPM
     # bun
 
-    # Shells & Terminals
-    alacritty
-
     # Development Tools
     devenv
     neovim

@@ -132,6 +132,7 @@
         }:
         home-manager.lib.homeManagerConfiguration {
           pkgs = nixpkgs.legacyPackages.${system};
+          extraSpecialArgs = { inherit inputs; };
           modules = [
             {
               home = {
@@ -239,7 +240,10 @@
       homeConfigurations."jokyv@mac-hm" = mkHome {
         username = "jokyv";
         system = "aarch64-darwin";
-        modules = jokyvPortableModules ++ [ ./home/users/bun-shell.nix ];
+        modules = jokyvPortableModules ++ [
+          ./home/profiles/cli.nix
+          inputs.lig.homeModules.default
+        ];
       };
 
       # Gaming mode configuration (minimal + Steam)

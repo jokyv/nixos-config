@@ -47,7 +47,60 @@
       ng = self.homeConfigurations."jokyv@nixos-niri-gaming".config;
       gd = self.homeConfigurations."jokyv@nixos-gnome-development".config;
       gg = self.homeConfigurations."jokyv@nixos-gnome-gaming".config;
+      packageNames = config: map pkgs.lib.getName config.home.packages;
+      waylandTools = [
+        "cliphist"
+        "grim"
+        "slurp"
+        "swappy"
+        "wl-clipboard"
+        "wlsunset"
+        "wtype"
+      ];
+      desktopTools =
+        config: builtins.filter (name: builtins.elem name (packageNames config)) waylandTools;
     in
+    assert builtins.all (config: desktopTools config == waylandTools) [
+      niriDev
+      ng
+    ];
+    assert builtins.all (config: desktopTools config == [ ]) [
+      gd
+      gg
+    ];
+    assert builtins.all
+      (
+        config:
+        config.home.sessionVariables.TERMINAL == "foot"
+        && config.programs.foot.enable
+        && config.programs.kitty.enable
+        && config.home.sessionVariables.OZONE_PLATFORM == "wayland"
+      )
+      [
+        niriDev
+        ng
+      ];
+    assert builtins.all
+      (
+        config:
+        config.home.sessionVariables.TERMINAL == "kgx"
+        && !config.programs.foot.enable
+        && !config.programs.kitty.enable
+        && !(config.home.sessionVariables ? OZONE_PLATFORM)
+      )
+      [
+        gd
+        gg
+      ];
+    assert !(gd.home.sessionVariables ? OBSIDIAN_USE_WAYLAND);
+    assert !(gd.home.sessionVariables ? DISCORD_USE_WAYLAND);
+    assert builtins.all (config: builtins.elem "nautilus" (packageNames config)) [
+      niriDev
+      gd
+    ];
+    assert !(builtins.elem "evince" (packageNames niriDev)) && builtins.elem "evince" (packageNames gd);
+    assert niriDev.programs.zathura.enable;
+    assert gd.xdg.mimeApps.defaultApplications."x-scheme-handler/https" == [ "firefox.desktop" ];
     assert niriDev.wayland.windowManager.niri.enable && ng.wayland.windowManager.niri.enable;
     assert !gd.wayland.windowManager.niri.enable && !gg.wayland.windowManager.niri.enable;
     assert
@@ -55,6 +108,86 @@
     assert niriDev.home.sessionVariables.WM == "niri" && ng.home.sessionVariables.WM == "niri";
     assert gd.home.sessionVariables.WM == "gnome" && gg.home.sessionVariables.WM == "gnome";
     pkgs.runCommand "desktop-profiles-check" { } ''
+      touch "$out"
+    '';
+
+  portable-cli =
+    let
+      niri = self.homeConfigurations."jokyv@nixos-niri-development".config;
+      gnome = self.homeConfigurations."jokyv@nixos-gnome-development".config;
+      mac = self.homeConfigurations."jokyv@mac-hm".config;
+      packageNames = config: map pkgs.lib.getName config.home.packages;
+      commonCommands = [
+        "bat"
+        "direnv"
+        "dprint"
+        "gh"
+        "herdr"
+        "just"
+        "lig"
+        "uv"
+        "yazi"
+      ];
+      hasCommonTools =
+        config: builtins.all (name: builtins.elem name (packageNames config)) commonCommands;
+      herdrConfig =
+        config:
+        builtins.fromTOML (
+          builtins.unsafeDiscardStringContext config.home.file.".config/herdr/config.toml".text
+        );
+      sharedHerdrConfig =
+        config:
+        let
+          settings = herdrConfig config;
+        in
+        settings // { terminal = builtins.removeAttrs settings.terminal [ "default_shell" ]; };
+    in
+    assert builtins.all hasCommonTools [
+      niri
+      gnome
+      mac
+    ];
+    assert sharedHerdrConfig niri == sharedHerdrConfig gnome;
+    assert sharedHerdrConfig niri == sharedHerdrConfig mac;
+    assert (herdrConfig mac).terminal.default_shell == pkgs.lib.getExe mac.programs.bash.package;
+    assert builtins.all
+      (
+        config:
+        pkgs.lib.hasInfix "lig init bash pre" config.programs.bash.bashrcExtra
+        &&
+          builtins.match ".*starship init bash.*zoxide init bash.*lig init bash post.*" (
+            builtins.unsafeDiscardStringContext config.programs.bash.initExtra
+          ) != null
+      )
+      [
+        niri
+        gnome
+        mac
+      ];
+    assert builtins.all
+      (
+        config:
+        !(config.home.sessionVariables ? CARGO_HOME)
+        && builtins.elem "${config.home.homeDirectory}/.cargo/bin" config.home.sessionPath
+      )
+      [
+        niri
+        gnome
+        mac
+      ];
+    assert niri.xdg.configFile ? "herdr-app/settings.json";
+    assert !(mac.xdg.configFile ? "herdr-app/settings.json");
+    assert !(mac.home.sessionVariables ? OZONE_PLATFORM);
+    assert
+      !(builtins.any (name: builtins.elem name (packageNames mac)) [
+        "foot"
+        "herdr-desktop"
+        "niri"
+        "noctalia"
+        "trashy"
+        "wl-clipboard"
+      ]);
+    pkgs.runCommand "portable-cli-check" { } ''
       touch "$out"
     '';
 
@@ -72,8 +205,7 @@
     assert builtins.elem "/Users/jokyv/.bun/bin" mac.home.sessionPath;
     assert builtins.head niri.home.sessionPath == "/home/jokyv/.bun/bin";
     assert gnome.programs.bash.enable && mac.programs.bash.enable && niri.programs.bash.enable;
-    assert !(builtins.elem "globstar" mac.programs.bash.shellOptions);
-    assert !(builtins.elem "checkjobs" mac.programs.bash.shellOptions);
+    assert mac.programs.bash.package != null;
     assert !gnome.programs.zsh.enable && !gnomeDev.programs.zsh.enable;
     assert !gnomeGame.programs.zsh.enable && !mac.programs.zsh.enable && !niri.programs.zsh.enable;
     pkgs.runCommand "portable-bun-check" { } ''
@@ -118,6 +250,7 @@
     assert host.services.displayManager.defaultSession == "niri";
     assert builtins.elem "niri" sessions;
     assert builtins.elem "gnome" sessions;
+    assert builtins.elem "gnome-console" (map pkgs.lib.getName host.environment.systemPackages);
     assert home.systemd.user.services.noctalia.Unit.ConditionEnvironment == "XDG_CURRENT_DESKTOP=niri";
     pkgs.runCommand "desktop-sessions-check" { } ''
       touch "$out"

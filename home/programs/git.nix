@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 {
   # Git configuration
@@ -15,9 +15,11 @@
       # Aliases
       alias = {
         ignore = "!gi() { local IFS=','; curl -sL \"https://www.toptal.com/developers/gitignore/api/\\$*\"; }; gi";
-        audit = "!~/scripts/bin/git_util --audit";
         l = "!f() { count=$1; if [ -z \"$count\" ]; then count=5; fi; git log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit -n \"$count\"; }; f";
         graph = "!f() { count=$1; if [ -z \"$count\" ]; then count=5; fi; git log --all --graph --decorate --oneline -n \"$count\"; }; f";
+      }
+      // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+        audit = "!~/scripts/bin/git_util --audit";
       };
 
       # Initial configuration
@@ -38,10 +40,6 @@
         prune = true;
       };
 
-      commit = {
-        template = "~/dot/git/templates/commit_template.txt";
-      };
-
       # Core settings
       core = {
         editor = "hx";
@@ -52,10 +50,6 @@
 
       color = {
         ui = "auto";
-      };
-
-      credential = {
-        helper = "store";
       };
 
       interactive = {
@@ -96,6 +90,10 @@
       diff = {
         colorMoved = "default";
       };
+    }
+    // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+      commit.template = "~/dot/git/templates/commit_template.txt";
+      credential.helper = "store";
     };
 
     ignores = [

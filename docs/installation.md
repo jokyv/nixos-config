@@ -10,6 +10,40 @@ This repository currently declares one install output:
 
 See [Host, User, and Output Naming](reference.md#host-user-and-output-naming) for naming rules, current-machine examples, and the preserved `nixos`/`jokyv-install` exception.
 
+## Apple Silicon iMac: Home Manager
+
+The iMac uses **standalone Home Manager**, not the NixOS installer below. It does not change the macOS login shell, system settings, or other accounts.
+
+1. Install [Nix for macOS](https://nix.dev/install-nix.html) and open a new Terminal window. Confirm that `uname -m` prints `arm64`, `whoami` prints `jokyv`, and `echo "$HOME"` prints `/Users/jokyv`. Use a native Terminal session, not Rosetta.
+2. Clone the repo and build the pinned Home Manager generation without activating it:
+
+   ```sh
+   git clone https://github.com/jokyv/nixos-config.git ~/nixos-config
+   cd ~/nixos-config
+   generation=$(nix --extra-experimental-features 'nix-command flakes' build \
+     --no-link --print-out-paths '.#homeConfigurations."jokyv@mac-hm".activationPackage')
+   ```
+
+3. Back up or reconcile existing managed dotfiles (including Bash, Git, and Herdr settings). When ready, apply the successful build from the same shell:
+
+   ```sh
+   "$generation/activate"
+   ```
+
+4. To enter the managed Bash in Terminal without changing the account's login shell:
+
+   ```sh
+   bash_package=$(nix --extra-experimental-features 'nix-command flakes' eval --raw \
+     '.#homeConfigurations."jokyv@mac-hm".config.programs.bash.package.outPath')
+   "$bash_package/bin/bash" -l
+   ```
+
+   Herdr opens new panes with this Bash automatically. Herdr's terminal configuration is shared with Linux; Niri, Wayland tools, and the Herdr desktop app are not installed by the Mac profile.
+5. Install [Bun](https://bun.com/docs/installation), [Node.js](https://nodejs.org/en/download), [Pi](https://www.npmjs.com/package/@earendil-works/pi-coding-agent), and [OMP](https://github.com/can1357/oh-my-pi) separately using their installation instructions. The profile adds `~/.bun/bin` to the Bash path. Migrate any needed personal scripts, templates, projects, and Herdr worktrees separately; shell startup does not require `~/scripts` or `~/dot`. Set up credentials on the Mac without storing them in this repo.
+6. In a managed Bash session, verify `herdr --help`, `gh --version`, `uv --version`, and `command -v bun node pi omp`. Open a new Herdr pane and check that `echo "$BASH_VERSION"` reports modern Bash and that `Ctrl-R` opens Lig history. The profile has been evaluated on Linux; this native check is still required before relying on it.
+
+For updates, pull the repo, then rebuild and activate the new generation using steps 2–3. See [configuration structure](configuration-structure.md) for Linux and Mac profile differences.
+
 ## Installer interface
 
 Each install output composes three modules:

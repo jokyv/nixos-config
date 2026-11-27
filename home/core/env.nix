@@ -10,16 +10,10 @@
     EDITOR = "hx";
     VISUAL = "hx";
     BROWSER = "firefox";
-    TERMINAL = "foot";
     WM = desktopSession;
     TERM = "xterm-256color";
     COLORTERM = "truecolor";
 
-    # Wayland / Electron
-    NIXOS_OZONE_WL = "1";
-    MOZ_ENABLE_WAYLAND = "1";
-    ELECTRON_OZONE_PLATFORM = "wayland";
-    OZONE_PLATFORM = "wayland";
     NIX_IGNORE_DEPRECATIONS = "1";
 
     # XDG Paths
@@ -31,7 +25,6 @@
     LESSHISTFILE = "-";
 
     # Program paths
-    CARGO_HOME = "${config.home.sessionVariables.XDG_DATA_HOME}/cargo";
     RUSTUP_HOME = "${config.home.sessionVariables.XDG_DATA_HOME}/rustup";
     HISTFILE = "${config.home.sessionVariables.XDG_DATA_HOME}/bash/history";
     GNUPGHOME = "${config.home.sessionVariables.XDG_DATA_HOME}/gnupg";

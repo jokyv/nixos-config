@@ -1,6 +1,7 @@
 {
   config,
   inputs,
+  lib,
   pkgs,
   ...
 }:
@@ -9,14 +10,6 @@
   home.packages = [
     inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
-
-  xdg.configFile."herdr-app/settings.json".text = builtins.toJSON {
-    zoom = 1.2;
-    sounds.enabled = false;
-    font = config.stylix.fonts.monospace.name;
-    font_size = 16.0;
-    minimum_contrast = 1.0;
-  };
 
   home.file.".config/herdr/config.toml".text = ''
     onboarding = false
@@ -27,8 +20,9 @@
 
     [terminal]
     new_cwd = "follow"
-
-
+    ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
+      default_shell = "${lib.getExe config.programs.bash.package}"
+    ''}
     [ui]
     sidebar_width = 30
     sidebar_min_width = 20

@@ -8,7 +8,7 @@
     enable = true;
     settings = {
       logo = {
-        source = "nixos";
+        source = if pkgs.stdenv.hostPlatform.isDarwin then "macos" else "nixos";
         padding.right = 1;
       };
 
