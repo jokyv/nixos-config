@@ -210,12 +210,9 @@ Module location: `home/programs/noctalia/default.nix`
 
 #### PipeWire
 
-Low-latency audio server with:
+The main NixOS host uses PipeWire with WirePlumber, PulseAudio and JACK compatibility, and 32-bit ALSA support. No custom clock rate or buffer size is configured.
 
-- Professional audio support
-- Bluetooth audio
-- Network streaming
-- JACK compatibility
+Configuration: `hosts/jokyv/services.nix` (`services.pipewire`).
 
 ### Video
 
@@ -275,17 +272,6 @@ Steam client with full gaming features:
 - Controller and VR support via udev rules
 
 Installed in Home Manager `home/gaming.nix`. Activate with `just game`.
-
-### PipeWire Low‑Latency Audio
-
-Audio pipeline tuned for gaming responsiveness:
-
-- Clock rate: 48000 Hz
-- Quantum: 256 samples (min 256, max 512)
-- RTKit module with high priority (`nice.level = -11`, `rt.prio = 88`)
-- Reduces audio latency and prevents dropouts
-
-Configuration: `hosts/jokyv/services.nix` (`services.pipewire.extraConfig`)
 
 ### Additional Utilities
 
