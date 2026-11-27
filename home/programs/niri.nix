@@ -9,6 +9,10 @@
 let
   screenshots_dir = "${config.home.homeDirectory}/pics/screenshots";
   scripts_dir = "${config.home.homeDirectory}/scripts/bin";
+  dictionary_python = pkgs.python314.withPackages (ps: [
+    ps.requests
+    ps.rich
+  ]);
 in
 {
   wayland.windowManager.niri = {
@@ -167,6 +171,7 @@ in
           Mod+Shift+T cooldown-ms=500 { spawn "herdr-app"; }
           Mod+Shift+U { move-workspace-down; }
           Mod+Shift+V { spawn "${scripts_dir}/clip_hist.py" "paste"; }
+          Mod+Shift+W hotkey-overlay-title="Define selected word" repeat=false { spawn "${dictionary_python}/bin/python3" "${scripts_dir}/define_word.py"; }
           Mod+Shift+Y { spawn "noctalia" "msg" "screenshot-region"; }
           Mod+Space cooldown-ms=500 { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
           Mod+T cooldown-ms=500 { spawn "footclient"; }
