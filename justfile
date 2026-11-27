@@ -5,10 +5,6 @@ set positional-arguments
 default:
     @just --list
 
-# Display help for all available commands unsorted
-help:
-    just --list --unsorted
-
 # -----------------------------------------------
 # Rebuild Commands
 # -----------------------------------------------
@@ -40,16 +36,6 @@ gnome-game:
 mac-dev:
     home-manager switch --flake '.#jokyv@mac-hm' --show-trace
 
-# Compatibility aliases for the workload-first names.
-alias dev-niri := niri-dev
-alias game-niri := niri-game
-alias dev-gnome := gnome-dev
-alias game-gnome := gnome-game
-
-# Alias hnh for home-nh
-
-alias hnh := home-nh
-
 # Rebuild the system
 [group('rebuild')]
 switch:
@@ -66,10 +52,6 @@ rollback:
 [group('rebuild')]
 switch-nh:
     nh os switch .
-
-# Alias hnh for home-nh
-
-alias snh := switch-nh
 
 # Build a new configuration
 [group('rebuild')]
@@ -126,11 +108,6 @@ upp input:
 ephemeral dir="$HOME":
     list-ephemeral {{ dir }}
 
-# Open a Nix REPL - run manually to load flake: `:lf .`
-[group('dev')]
-repl:
-    nix repl
-
 # Dry run to see what would be cleaned with default cleanup command
 [group('maintenance')]
 cleanup-dry:
@@ -147,7 +124,7 @@ cleanup-quick:
 
 # Smart cleanup - keep 3 generations (recommended for regular use)
 [group('maintenance')]
-cleanup-smart:
+cleanup:
     @echo "[INFO] Running smart cleanup (keeping 3 generations)..."
     nh clean all --keep 3
     sudo nix store optimise
@@ -160,10 +137,6 @@ cleanup-deep:
     nh clean all --keep 1
     sudo nix-collect-garbage --delete-older-than 30d
     @echo "[SUCCESS] Deep cleanup completed"
-
-# cleanup alias (points to smart cleanup as default)
-[group('maintenance')]
-cleanup: cleanup-smart
 
 # Safely edit encrypted secrets using SOPS (Secrets OPerationS)
 [group('secrets')]
@@ -194,11 +167,6 @@ fmt:
     @echo "[INFO] Formatting code..."
     treefmt --tree-root "$PWD" .
     @echo "[SUCCESS] Formatting completed"
-
-# Format and rebuild the system without committing
-[group('rebuild')]
-buffedswitch: fmt switch
-    @echo "Done."
 
 # Quick system status check
 [group('maintenance')]
@@ -269,27 +237,3 @@ flake-health:
 [group('dev')]
 news:
     home-manager news --flake .#jokyv
-
-# -----------------------------------------------
-# Useful nix commands
-# -----------------------------------------------
-
-useful-commands:
-    @echo "sudo nixos-rebuild switch - apply configuration right now"
-    @echo "sudo nixos-rebuild boot - apply configuration on next boot"
-    @echo "sudo nixos-rebuild test - test without making permanent"
-    @echo "sudo nixos-rebuild switch --flake .#flakename - use flake"
-    @echo "nix store gc - garbage collection"
-    @echo "nix store optimise - optimise store"
-
-    @echo "home-manager switch - apply home config"
-    @echo "home-manager switch --flake .#user - use flake"
-
-    @echo "sudo nixos-rebuild list-generations - list generation"
-    @echo "just rollback - switch to previous system generation"
-    @echo "sudo nixos-rebuild boot --option number <id> - boot into generation id"
-
-    @echo "home-manager generations - list home generations"
-    @echo "home-manager switch --rollback - rollback to previous generation"
-    @echo "nix-env --profile ~/.nix-profile --switch-generation <id> - switch to generation id"
-    @echo "nix-env --profile ~/.nix-profile --delete-generations <id> - delete generation id"

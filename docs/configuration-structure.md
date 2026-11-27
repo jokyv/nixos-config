@@ -47,7 +47,7 @@ home-manager switch --flake '.#jokyv@nixos-niri'
 
 Build or evaluate first; activation changes the selected user's home. On the separate Dora GNOME machine, use its NixOS-integrated Home Manager configuration instead of running a standalone switch against the same homes. macOS builds should be tested on the actual Mac.
 
-On this PC, select GNOME or Niri at login and run the matching `just <desktop>-dev` or `just <desktop>-game` command from that session. Profile switches do not change the desktop session, and changing sessions does not automatically switch profiles. Log out and back in after switching profiles so session variables and services are refreshed. Until the matching profile is applied, the other desktop's settings may still be active; Niri may start with its defaults if its managed configuration is absent. The old workload-first names, such as `just dev-niri`, remain aliases. GNOME use and switching still require runtime testing.
+On this PC, select GNOME or Niri at login and run the matching `just <desktop>-dev` or `just <desktop>-game` command from that session. Profile switches do not change the desktop session, and changing sessions does not automatically switch profiles. Log out and back in after switching profiles so session variables and services are refreshed. Until the matching profile is applied, the other desktop's settings may still be active; Niri may start with its defaults if its managed configuration is absent. GNOME use and switching still require runtime testing.
 
 ## Extending
 
