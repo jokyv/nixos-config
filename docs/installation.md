@@ -42,7 +42,7 @@ The iMac uses **standalone Home Manager**, not the NixOS installer below. It doe
 5. Install [Bun](https://bun.com/docs/installation), [Node.js](https://nodejs.org/en/download), [Pi](https://www.npmjs.com/package/@earendil-works/pi-coding-agent), and [OMP](https://github.com/can1357/oh-my-pi) separately using their installation instructions. The profile adds `~/.bun/bin` to the Bash path. Migrate any needed personal scripts, templates, projects, and Herdr worktrees separately; shell startup does not require `~/scripts` or `~/dot`. Set up credentials on the Mac without storing them in this repo.
 6. In a managed Bash session, verify `herdr --help`, `gh --version`, `uv --version`, and `command -v bun node pi omp`. Open a new Herdr pane and check that `echo "$BASH_VERSION"` reports modern Bash and that `Ctrl-R` opens Lig history. The profile has been evaluated on Linux; this native check is still required before relying on it.
 
-For updates, pull the repo, then rebuild and activate the new generation using steps 2–3. See [configuration structure](configuration-structure.md) for Linux and Mac profile differences.
+After the first activation, pull the repo and run `just mac-dev` from the checkout to apply updates. To build before activating, use steps 2–3 instead. See [configuration structure](configuration-structure.md) for Linux and Mac profile differences.
 
 ## Installer interface
 

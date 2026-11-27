@@ -7,13 +7,13 @@ The repository separates system configurations from standalone Home Manager conf
 | Output                          | User  | Platform            | Status                                                                       |
 | ------------------------------- | ----- | ------------------- | ---------------------------------------------------------------------------- |
 | `jokyv@nixos-niri`              | jokyv | x86_64 Linux, Niri  | Existing development configuration; alias of the PC Niri development profile |
-| `jokyv@nixos-niri-development`  | jokyv | This PC, Niri       | Development profile (`just dev-niri`)                                        |
-| `jokyv@nixos-niri-gaming`       | jokyv | This PC, Niri       | Gaming profile (`just game-niri`)                                            |
-| `jokyv@nixos-gnome-development` | jokyv | This PC, GNOME      | Development profile (`just dev-gnome`)                                       |
-| `jokyv@nixos-gnome-gaming`      | jokyv | This PC, GNOME      | Gaming profile (`just game-gnome`)                                           |
+| `jokyv@nixos-niri-development`  | jokyv | This PC, Niri       | Development profile (`just niri-dev`)                                        |
+| `jokyv@nixos-niri-gaming`       | jokyv | This PC, Niri       | Gaming profile (`just niri-game`)                                            |
+| `jokyv@nixos-gnome-development` | jokyv | This PC, GNOME      | Development profile (`just gnome-dev`)                                       |
+| `jokyv@nixos-gnome-gaming`      | jokyv | This PC, GNOME      | Gaming profile (`just gnome-game`)                                           |
 | `jokyv@nixos-gnome`             | jokyv | x86_64 Linux, GNOME | Portable CLI settings; no GNOME-specific settings yet                        |
 | `dora@nixos-gnome`              | dora  | x86_64 Linux, GNOME | Minimal scaffold; no GNOME settings or user packages yet                     |
-| `jokyv@mac-hm`                  | jokyv | Apple Silicon macOS | Shared development CLI and Herdr; no Linux desktop                           |
+| `jokyv@mac-hm`                  | jokyv | Apple Silicon macOS | Shared development CLI and Herdr (`just mac-dev`)                            |
 | `gaming`                        | jokyv | x86_64 Linux        | Existing gaming configuration                                                |
 
 Jokyv's Niri development, GNOME development, and Apple Silicon profiles share the terminal tools in `home/profiles/cli.nix` and personal Git, Helix, fd, ripgrep, fzf, zoxide, and Starship settings through `home/users/jokyv.nix`. The Mac uses modern Nix Bash in Terminal and Herdr without changing the macOS login shell. It does not load the Linux Git credential helper, external Git aliases/template, Linux shell scripts, or secrets services. Bun, Node, Pi, and OMP are installed separately; see [Apple Silicon setup](installation.md#apple-silicon-imac-home-manager).
@@ -32,7 +32,7 @@ Home Manager does not create operating-system user accounts. The GNOME host impo
 
 ## Migration aliases
 
-`nixosConfigurations.nixos` aliases `nixosConfigurations.nixos-niri`, and `homeConfigurations.jokyv` aliases `homeConfigurations."jokyv@nixos-niri"`. Existing `gaming` and `jokyv-install` outputs remain unchanged. The existing `just` recipes still use these names.
+`nixosConfigurations.nixos` aliases `nixosConfigurations.nixos-niri`, and `homeConfigurations.jokyv` aliases `homeConfigurations."jokyv@nixos-niri"`. Existing `gaming` and `jokyv-install` outputs remain unchanged. `just switch` and `just home-nh` still use the default system and Home Manager aliases, respectively.
 
 Keep aliases until the new configurations are tested on their intended machines and all repository and external scripts have migrated. Remove them separately after confirmation; update `justfile`, prefetch scripts and documentation first.
 
@@ -47,7 +47,7 @@ home-manager switch --flake '.#jokyv@nixos-niri'
 
 Build or evaluate first; activation changes the selected user's home. On the separate Dora GNOME machine, use its NixOS-integrated Home Manager configuration instead of running a standalone switch against the same homes. macOS builds should be tested on the actual Mac.
 
-On this PC, select GNOME or Niri at login and run the matching `just dev-*` or `just game-*` command from that session. Profile switches do not change the desktop session, and changing sessions does not automatically switch profiles. Log out and back in after switching profiles so session variables and services are refreshed. Until the matching profile is applied, the other desktop's settings may still be active; Niri may start with its defaults if its managed configuration is absent. Existing `just home` and `just game` continue to select the Niri profiles as compatibility commands. GNOME use and switching still require runtime testing.
+On this PC, select GNOME or Niri at login and run the matching `just <desktop>-dev` or `just <desktop>-game` command from that session. Profile switches do not change the desktop session, and changing sessions does not automatically switch profiles. Log out and back in after switching profiles so session variables and services are refreshed. Until the matching profile is applied, the other desktop's settings may still be active; Niri may start with its defaults if its managed configuration is absent. The old workload-first names, such as `just dev-niri`, remain aliases. GNOME use and switching still require runtime testing.
 
 ## Extending
 

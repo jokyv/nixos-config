@@ -271,7 +271,7 @@ Steam client with full gaming features:
 - Big Picture mode and Steam Deck UI
 - Controller and VR support via udev rules
 
-Installed in Home Manager `home/gaming.nix`. Activate with `just game`.
+Installed in Home Manager `home/gaming.nix`. Activate with `just niri-game`.
 
 ### Additional Utilities
 

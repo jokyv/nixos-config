@@ -26,8 +26,8 @@ just up
 just switch
 
 # Apply home-manager changes
-just home       # Work mode (full dev setup)
-just game       # Gaming mode (minimal + Steam)
+just niri-dev   # Niri development (full dev setup)
+just niri-game  # Niri gaming (minimal + Steam)
 
 # Maintenance
 just cleanup    # Smart cleanup (keep 3 generations)

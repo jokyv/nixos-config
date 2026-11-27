@@ -13,41 +13,38 @@ help:
 # Rebuild Commands
 # -----------------------------------------------
 
-# Rebuild the home config
-[group('rebuild')]
-home:
-    @echo "[INFO] Rebuilding Home Manager configuration..."
-    home-manager switch --flake .#jokyv --show-trace
-    @echo "[SUCCESS] Home Manager rebuild successful"
-
 # Rebuild the home config using nh
 [group('rebuild')]
 home-nh:
     nh home switch -c jokyv .
 
-# Switch to gaming mode
-[group('rebuild')]
-game:
-    @echo "[INFO] Switching to gaming mode..."
-    home-manager switch --flake .#gaming
-    @echo "[SUCCESS] Gaming mode activated"
-
 # Apply a profile for the desktop session you are using.
 [group('rebuild')]
-dev-niri:
+niri-dev:
     home-manager switch --flake '.#jokyv@nixos-niri-development' --show-trace
 
 [group('rebuild')]
-dev-gnome:
-    home-manager switch --flake '.#jokyv@nixos-gnome-development' --show-trace
-
-[group('rebuild')]
-game-niri:
+niri-game:
     home-manager switch --flake '.#jokyv@nixos-niri-gaming' --show-trace
 
 [group('rebuild')]
-game-gnome:
+gnome-dev:
+    home-manager switch --flake '.#jokyv@nixos-gnome-development' --show-trace
+
+[group('rebuild')]
+gnome-game:
     home-manager switch --flake '.#jokyv@nixos-gnome-gaming' --show-trace
+
+# Apply the Apple Silicon Home Manager profile.
+[group('rebuild')]
+mac-dev:
+    home-manager switch --flake '.#jokyv@mac-hm' --show-trace
+
+# Compatibility aliases for the workload-first names.
+alias dev-niri := niri-dev
+alias game-niri := niri-game
+alias dev-gnome := gnome-dev
+alias game-gnome := gnome-game
 
 # Alias hnh for home-nh
 
@@ -290,7 +287,7 @@ useful-commands:
 
     @echo "sudo nixos-rebuild list-generations - list generation"
     @echo "just rollback - switch to previous system generation"
-    @echo "sudo nixos-rebuild boot --option number <id> - boot into generataion id"
+    @echo "sudo nixos-rebuild boot --option number <id> - boot into generation id"
 
     @echo "home-manager generations - list home generations"
     @echo "home-manager switch --rollback - rollback to previous generation"

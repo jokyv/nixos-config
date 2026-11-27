@@ -112,7 +112,7 @@ System-level gaming performance is configured in `hosts/jokyv/default.nix`:
 - **Kernel tuning** (`boot.kernelParams`, `boot.kernel.sysctl`): `nowatchdog`, `split_lock_detect=off`, `vm.max_map_count`, `vm.swappiness`, etc.
 - **AMD CPU** (`nixos-hardware.nixosModules.common-cpu-amd-pstate`): Optimal power management and performance
 
-User‑level gaming packages (Steam, Wine, MangoHUD) and environment variables are managed by Home Manager `home/gaming.nix` and activated via `just game`.
+User‑level gaming packages (Steam, Wine, MangoHUD) and environment variables are managed by Home Manager `home/gaming.nix` and activated via `just niri-game`.
 
 ### Home Manager (`home/`)
 
@@ -200,8 +200,8 @@ stylix = {
 The project includes a justfile for common tasks:
 
 - `just switch`: Rebuild system configuration
-- `just home`: Apply Home Manager configuration (development mode)
-- `just game`: Apply Home Manager configuration (gaming mode)
+- `just niri-dev`: Apply the Niri development Home Manager profile
+- `just niri-game`: Apply the Niri gaming Home Manager profile
 - `just up`: Update system packages
 - `just cleanup`: Smart cleanup (keep 3 generations)
 - `just edit-secrets`: Edit encrypted secrets with SOPS
@@ -274,7 +274,7 @@ The configuration uses sops-nix for encrypted secrets:
    nix flake check --no-build
    ```
 
-6. Apply only after checks pass: `just switch` or `just home`. `just audit` runs the same static checks as one command; it currently reports existing repository lint debt that must be fixed incrementally.
+6. Apply only after checks pass: `just switch` or the matching desktop recipe, such as `just niri-dev`. `just audit` runs the same static checks as one command; it currently reports existing repository lint debt that must be fixed incrementally.
 7. If system activation fails, inspect the exact failed unit before retrying.
 8. Review `git diff`, then commit with semantic commit message.
 9. Update changelog for significant changes.
