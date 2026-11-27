@@ -223,10 +223,10 @@ vulnix-report:
     fi; \
     echo "[INFO] Full report: sudo less $latest"
 
-# Calculate the total disk space used by the current system configuration
+# Show the running NixOS system closure size
 [group('maintenance')]
 disk-usage:
-    sudo nix-store --query --disk-usage $(sudo nix-store -q --requisites /run/current-system)
+    nix path-info --closure-size --human-readable /run/current-system
 
 # Check the health of the Nix flake (package freshness and input age).
 [group('maintenance')]
