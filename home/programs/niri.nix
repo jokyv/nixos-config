@@ -104,7 +104,6 @@ in
           hide-not-bound
       }
       binds {
-          Alt+Tab { spawn "noctalia" "msg" "window-switcher" "hold"; }
           Mod+1 { focus-workspace 1; }
           Mod+2 { focus-workspace 2; }
           Mod+3 { focus-workspace 3; }
@@ -114,7 +113,6 @@ in
           Mod+7 { focus-workspace 7; }
           Mod+8 { focus-workspace 8; }
           Mod+9 { focus-workspace 9; }
-          Mod+A cooldown-ms=500 { spawn "noctalia" "msg" "panel-toggle" "control-center"; }
           Mod+Alt+F { toggle-window-floating; }
           Mod+B hotkey-overlay-title="Firefox" repeat=false { spawn "firefox"; }
           Mod+Comma { consume-window-into-column; }
@@ -138,9 +136,6 @@ in
           Mod+Equal { set-column-width "+10%"; }
           Mod+Escape { toggle-overview; }
           Mod+F { maximize-column; }
-          Mod+F7 { spawn "noctalia" "msg" "volume-down"; }
-          Mod+F8 { spawn "noctalia" "msg" "volume-up"; }
-          Mod+F9 { spawn "noctalia" "msg" "volume-mute"; }
           Mod+H { focus-column-left; }
           Mod+I { focus-workspace-up; }
           Mod+J { focus-window-down; }
@@ -157,7 +152,6 @@ in
           Mod+Shift+C { spawn "${scripts_dir}/clip_hist.py" "add"; }
           Mod+Shift+Ctrl+F { maximize-window-to-edges; }
           Mod+Shift+Equal { set-window-height "+10%"; }
-          Mod+Shift+Escape cooldown-ms=500 { spawn "noctalia" "msg" "panel-toggle" "session"; }
           Mod+Shift+F { fullscreen-window; }
           Mod+Shift+H { swap-window-left; }
           Mod+Shift+I { move-workspace-up; }
@@ -166,17 +160,13 @@ in
           Mod+Shift+P { power-off-monitors; }
           Mod+Shift+Q { quit; }
           Mod+Shift+Slash { show-hotkey-overlay; }
-          Mod+Shift+Space cooldown-ms=500 { spawn "noctalia" "msg" "panel-toggle" "launcher" "clipboard"; }
           Mod+Shift+Ctrl+T cooldown-ms=500 { spawn "kitty"; }
           Mod+Shift+T cooldown-ms=500 { spawn "herdr-app"; }
           Mod+Shift+U { move-workspace-down; }
           Mod+Shift+V { spawn "${scripts_dir}/clip_hist.py" "paste"; }
           Mod+Shift+W hotkey-overlay-title="Define selected word" repeat=false { spawn "${dictionary_python}/bin/python3" "${scripts_dir}/define_word.py"; }
-          Mod+Shift+Y { spawn "noctalia" "msg" "screenshot-region"; }
-          Mod+Space cooldown-ms=500 { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
           Mod+T cooldown-ms=500 { spawn "footclient"; }
           Mod+U { focus-workspace-down; }
-          Mod+W cooldown-ms=500 { spawn "noctalia" "msg" "wallpaper-random"; }
           Mod+Y { spawn "${scripts_dir}/take_screenshot.py"; }
       }
       workspace "1"
@@ -185,7 +175,6 @@ in
       workspace "4"
       spawn-at-startup "foot" "--server"
       spawn-at-startup "xdg-desktop-portal"
-      spawn-at-startup "${pkgs.bash}/bin/bash" "-c" "${pkgs.systemd}/bin/systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP NIRI_SOCKET && ${pkgs.systemd}/bin/systemctl --user start noctalia.service"
       window-rule {
           draw-border-with-background false
           geometry-corner-radius 8.000000 8.000000 8.000000 8.000000

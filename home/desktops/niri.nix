@@ -5,6 +5,7 @@
     ../programs/foot.nix
     ../programs/kitty.nix
     ../programs/niri.nix
+    ../programs/noctalia
     ../programs/wlsunset.nix
   ];
 

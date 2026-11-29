@@ -98,10 +98,10 @@ Complete documentation is available in the [`docs/`](docs/) directory:
 
    Two configuration modes are available:
 
-   | Mode               | Command                                                    | Description                                                                       |
-   | ------------------ | ---------------------------------------------------------- | --------------------------------------------------------------------------------- |
-   | **Work** (default) | `just niri-dev` or `home-manager switch --flake .#jokyv`   | Full development setup with all tools                                             |
-   | **Gaming**         | `just niri-game` or `home-manager switch --flake .#gaming` | Minimal config with Steam + system‑level optimizations (GameMode, Steam hardware) |
+   | Mode               | Command                                                                           | Description                                                                       |
+   | ------------------ | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+   | **Work** (default) | `just niri-dev` or `home-manager switch --flake '.#jokyv@nixos-niri-development'` | Full development setup with all tools                                             |
+   | **Gaming**         | `just niri-game` or `home-manager switch --flake '.#jokyv@nixos-niri-gaming'`     | Minimal config with Steam + system‑level optimizations (GameMode, Steam hardware) |
 
 4. **Common Tasks:**
    - Update system: `just up`

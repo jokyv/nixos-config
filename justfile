@@ -12,7 +12,7 @@ default:
 # Rebuild the home config using nh
 [group('rebuild')]
 home-nh:
-    nh home switch -c jokyv .
+    nh home switch -c 'jokyv@nixos-niri-development' .
 
 # Apply a profile for the desktop session you are using.
 [group('rebuild')]
@@ -71,7 +71,7 @@ dry:
 [group('maintenance')]
 prefetch:
     @echo "[INFO] Warming Home Manager build cache..."
-    @nix build --accept-flake-config --extra-experimental-features "nix-command flakes" --no-link .#homeConfigurations.jokyv.activationPackage
+    @nix build --accept-flake-config --extra-experimental-features "nix-command flakes" --no-link '.#homeConfigurations."jokyv@nixos-niri-development".activationPackage'
     @echo "[INFO] Warming NixOS system build cache..."
     @nix build --accept-flake-config --extra-experimental-features "nix-command flakes" --no-link .#nixosConfigurations.nixos.config.system.build.toplevel
     @echo "[SUCCESS] Build cache warm-up completed"
@@ -81,10 +81,8 @@ prefetch:
 test:
     @echo "[INFO] Running tests..."
     nix flake check --show-trace --print-build-logs --verbose
-    nix eval --raw .#homeConfigurations.jokyv.activationPackage.drvPath >/dev/null
-    nix eval --raw .#homeConfigurations.gaming.activationPackage.drvPath >/dev/null
-    for profile in 'jokyv@nixos-niri' 'jokyv@nixos-gnome' 'dora@nixos-gnome' 'jokyv@mac-hm' 'jokyv@nixos-niri-development' 'jokyv@nixos-niri-gaming' 'jokyv@nixos-gnome-development' 'jokyv@nixos-gnome-gaming'; do nix eval --raw ".#homeConfigurations.\"$profile\".activationPackage.drvPath" >/dev/null; done
-    test "$(nix eval --raw '.#homeConfigurations.jokyv.activationPackage.drvPath')" = "$(nix eval --raw '.#homeConfigurations."jokyv@nixos-niri".activationPackage.drvPath')"
+    nix eval --json '.#homeConfigurations' --apply 'builtins.mapAttrs (_: profile: profile.activationPackage.drvPath)' >/dev/null
+    test "$(nix eval --raw '.#homeConfigurations."jokyv@nixos-niri-development".activationPackage.drvPath')" = "$(nix eval --raw '.#homeConfigurations."jokyv@nixos-niri".activationPackage.drvPath')"
     test "$(nix eval --raw '.#nixosConfigurations.nixos.config.system.build.toplevel.drvPath')" = "$(nix eval --raw '.#nixosConfigurations.nixos-niri.config.system.build.toplevel.drvPath')"
     test "$(nix eval --raw '.#homeConfigurations."dora@nixos-gnome".config.home.homeDirectory')" = /home/dora
     test "$(nix eval --raw '.#homeConfigurations."jokyv@mac-hm".config.home.homeDirectory')" = /Users/jokyv
@@ -236,4 +234,4 @@ flake-health:
 # home-manager news
 [group('dev')]
 news:
-    home-manager news --flake .#jokyv
+    home-manager news --flake '.#jokyv@nixos-niri-development'

@@ -17,7 +17,7 @@
     ./dock.nix
     ./wallpaper.nix
     ./desktop-widgets.nix
-    ./resume-fix.nix
+    ./niri.nix
   ];
 
   programs.noctalia.enable = true;

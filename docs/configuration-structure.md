@@ -14,7 +14,6 @@ The repository separates system configurations from standalone Home Manager conf
 | `jokyv@nixos-gnome`             | jokyv | x86_64 Linux, GNOME | Portable CLI settings; no GNOME-specific settings yet                        |
 | `dora@nixos-gnome`              | dora  | x86_64 Linux, GNOME | Minimal scaffold; no GNOME settings or user packages yet                     |
 | `jokyv@mac-hm`                  | jokyv | Apple Silicon macOS | Shared development CLI (`just mac-dev`)                                      |
-| `gaming`                        | jokyv | x86_64 Linux        | Existing gaming configuration                                                |
 
 Jokyv's Niri development, GNOME development, and Apple Silicon profiles share the terminal tools in `home/profiles/cli.nix` and personal Git, Helix, fd, ripgrep, fzf, zoxide, and Starship settings through `home/users/jokyv.nix`. The Mac uses modern Nix Bash in Terminal without changing the macOS login shell. It does not load the Linux Git credential helper, external Git aliases/template, Linux shell scripts, or secrets services. Bun, Node, Pi, and OMP are installed separately; see [Apple Silicon setup](installation.md#apple-silicon-imac-home-manager).
 
@@ -24,7 +23,7 @@ Home Manager does not create operating-system user accounts. The GNOME host impo
 
 ## System outputs and hardware
 
-- `nixos-niri`: existing system with both Niri and GNOME sessions; hostname remains `nixos`. ReGreet remains the login manager and Niri the default. Noctalia's Niri development-profile service is restricted to Niri. The four PC profiles have been built but neither the system nor the desktop combinations have been tested by logging in.
+- `nixos-niri`: existing system with both Niri and GNOME sessions; hostname remains `nixos`. ReGreet remains the login manager and Niri the default. Both Niri profiles use the same Noctalia shell and shortcuts. Its user service is restricted to Niri. The four PC profiles have been built but neither the system nor the desktop combinations have been tested by logging in.
 - `jokyv-install`: existing installer.
 - GNOME host policy is exposed as `nixosModules.nixos-gnome` from `hosts/dora`, but **there is no deployable `nixos-gnome` system output**. It enables `nix-ld` system-wide for compatible manually installed Linux binaries. It enables GNOME and explicitly installs Firefox, Evince, GNOME Calculator, GNOME Text Editor, Loupe, and Nautilus; NixOS GNOME defaults may add other apps. The target hardware configuration is missing. The shared Btrfs module no longer creates Jokyv's UID-specific cache mounts for Dora, but its remaining Btrfs scrub policy still needs review against the target filesystem. Add the machine's own hardware configuration before creating a system output. Never reuse the Niri machine's disk identifiers.
 - The GNOME policy also imports the existing maintenance module. Automatic upgrades and the prefetch timer/path are disabled on GNOME until provisioning is complete: the prefetch command assumes a checkout at `/home/dora/nixos-config` and selects an output matching the hostname `dora`, which is not currently defined. Review maintenance and Nix trusted-user settings for the machine before enabling those services.
@@ -32,7 +31,9 @@ Home Manager does not create operating-system user accounts. The GNOME host impo
 
 ## Migration aliases
 
-`nixosConfigurations.nixos` aliases `nixosConfigurations.nixos-niri`, and `homeConfigurations.jokyv` aliases `homeConfigurations."jokyv@nixos-niri"`. Existing `gaming` and `jokyv-install` outputs remain unchanged. `just switch` and `just home-nh` still use the default system and Home Manager aliases, respectively.
+`nixosConfigurations.nixos` still aliases `nixosConfigurations.nixos-niri`, and `homeConfigurations."jokyv@nixos-niri"` aliases `homeConfigurations."jokyv@nixos-niri-development"`. `just switch` still uses the system alias.
+
+Use `jokyv@nixos-niri-development` and `jokyv@nixos-niri-gaming` in place of the removed `jokyv` and `gaming` Home Manager outputs. `just niri-dev`, `just niri-game`, and `just home-nh` select the explicit outputs. Reapply the Niri development profile to refresh its installed prefetch command.
 
 Keep aliases until the new configurations are tested on their intended machines and all repository and external scripts have migrated. Remove them separately after confirmation; update `justfile`, prefetch scripts and documentation first.
 
@@ -41,8 +42,8 @@ Keep aliases until the new configurations are tested on their intended machines 
 For example, for the standalone Niri profile, from a checked-out repository:
 
 ```bash
-nix build --no-link '.#homeConfigurations."jokyv@nixos-niri".activationPackage'
-home-manager switch --flake '.#jokyv@nixos-niri'
+nix build --no-link '.#homeConfigurations."jokyv@nixos-niri-development".activationPackage'
+home-manager switch --flake '.#jokyv@nixos-niri-development'
 ```
 
 Build or evaluate first; activation changes the selected user's home. On the separate Dora GNOME machine, use its NixOS-integrated Home Manager configuration instead of running a standalone switch against the same homes. macOS builds should be tested on the actual Mac.
@@ -51,7 +52,7 @@ On this PC, select GNOME or Niri at login and run the matching `just <desktop>-d
 
 ## Extending
 
-The PC's development composition lives in `home/default.nix`, `home/core`, and `home/profiles/development`; the gaming composition is `home/gaming.nix`. Their `desktopSession` selects the desktop module. Niri owns Foot, Kitty, the Wayland workflow tools and flags, and the Niri development profile adds Noctalia. GNOME uses the system's GNOME Console (`kgx`) and does not inherit those tools or flags; it can still use Wayland. Nautilus is available on both development profiles, Evince is GNOME-only, and Niri retains Zathura. Portable user settings live in `home/users/`; GNOME's system accounts live in `hosts/users/`. Niri retains its original account module in `hosts/jokyv/users.nix` to avoid changing its existing configuration. Extract more portable modules only after checking their platform, user identity, secrets and external script dependencies. For an additional person, add separate system and home user modules, import them on the appropriate host, and define any needed standalone Home Manager output with the correct architecture and home directory.
+The PC's development composition lives in `home/default.nix`, `home/core`, and `home/profiles/development`; the gaming composition is `home/gaming.nix`. Their `desktopSession` selects the desktop module. Niri owns Foot, Kitty, Noctalia, and the Wayland workflow tools and flags. GNOME uses the system's GNOME Console (`kgx`) and does not inherit those tools or flags; it can still use Wayland. Nautilus is available on both development profiles, Evince is GNOME-only, and Niri retains Zathura. Portable user settings live in `home/users/`; GNOME's system accounts live in `hosts/users/`. Niri retains its original account module in `hosts/jokyv/users.nix` to avoid changing its existing configuration. Extract more portable modules only after checking their platform, user identity, secrets and external script dependencies. For an additional person, add separate system and home user modules, import them on the appropriate host, and define any needed standalone Home Manager output with the correct architecture and home directory.
 
 The hardware-independent GNOME policy check is runnable with:
 

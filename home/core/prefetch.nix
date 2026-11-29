@@ -7,11 +7,7 @@
 
 let
   repoDir = "${config.home.homeDirectory}/nixos-config";
-  homeOutput =
-    if desktopSession == "niri" then
-      config.home.username
-    else
-      ''\"${config.home.username}@nixos-gnome-development\"'';
+  homeOutput = ''\"${config.home.username}@nixos-${desktopSession}-development\"'';
   prefetchHome = pkgs.writeShellScriptBin "prefetch-home-closure" ''
     ${pkgs.coreutils}/bin/mkdir -p "${config.home.homeDirectory}/.cache"
     exec ${pkgs.util-linux}/bin/flock "${config.home.homeDirectory}/.cache/nix-prefetch.lock" \

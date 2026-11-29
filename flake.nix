@@ -110,7 +110,7 @@
         desktopSession:
         home-manager.lib.homeManagerConfiguration {
           inherit pkgs;
-          extraSpecialArgs = { inherit pkgs-stable desktopSession; };
+          extraSpecialArgs = { inherit inputs pkgs-stable desktopSession; };
           modules = [
             ./home/gaming.nix
             stylix.homeModules.stylix
@@ -213,14 +213,13 @@
 
       # Home Manager configuration (standalone)
       # ---------------------------------------
-      homeConfigurations."jokyv@nixos-niri" = mkPcDevelopment "niri";
-      homeConfigurations."jokyv@nixos-niri-development" = self.homeConfigurations."jokyv@nixos-niri";
+      homeConfigurations."jokyv@nixos-niri-development" = mkPcDevelopment "niri";
       homeConfigurations."jokyv@nixos-gnome-development" = mkPcDevelopment "gnome";
-      homeConfigurations."jokyv@nixos-niri-gaming" = self.homeConfigurations.gaming;
+      homeConfigurations."jokyv@nixos-niri-gaming" = mkPcGaming "niri";
       homeConfigurations."jokyv@nixos-gnome-gaming" = mkPcGaming "gnome";
 
       # Temporary compatibility alias for existing scripts and commands.
-      homeConfigurations.jokyv = self.homeConfigurations."jokyv@nixos-niri";
+      homeConfigurations."jokyv@nixos-niri" = self.homeConfigurations."jokyv@nixos-niri-development";
 
       homeConfigurations."jokyv@nixos-gnome" = mkHome {
         username = "jokyv";
@@ -240,9 +239,5 @@
           inputs.lig.homeModules.default
         ];
       };
-
-      # Gaming mode configuration (minimal + Steam)
-      # -------------------------------------------
-      homeConfigurations.gaming = mkPcGaming "niri";
     };
 }

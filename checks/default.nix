@@ -106,8 +106,9 @@
     assert gd.xdg.mimeApps.defaultApplications."x-scheme-handler/https" == [ "firefox.desktop" ];
     assert niriDev.wayland.windowManager.niri.enable && ng.wayland.windowManager.niri.enable;
     assert !gd.wayland.windowManager.niri.enable && !gg.wayland.windowManager.niri.enable;
-    assert
-      niriDev.programs.noctalia.enable && !gd.programs.noctalia.enable && !gg.programs.noctalia.enable;
+    assert niriDev.programs.noctalia.enable && ng.programs.noctalia.enable;
+    assert niriDev.systemd.user.services.noctalia == ng.systemd.user.services.noctalia;
+    assert !gd.programs.noctalia.enable && !gg.programs.noctalia.enable;
     assert niriDev.home.sessionVariables.WM == "niri" && ng.home.sessionVariables.WM == "niri";
     assert gd.home.sessionVariables.WM == "gnome" && gg.home.sessionVariables.WM == "gnome";
     pkgs.runCommand "desktop-profiles-check" { } ''
@@ -193,7 +194,7 @@
       gnomeDev = self.homeConfigurations."jokyv@nixos-gnome-development".config;
       gnomeGame = self.homeConfigurations."jokyv@nixos-gnome-gaming".config;
       mac = self.homeConfigurations."jokyv@mac-hm".config;
-      niri = self.homeConfigurations.jokyv.config;
+      niri = self.homeConfigurations."jokyv@nixos-niri-development".config;
     in
     assert builtins.elem "/home/jokyv/.bun/bin" gnome.home.sessionPath;
     assert builtins.elem "/home/jokyv/.bun/bin" gnomeDev.home.sessionPath;
@@ -240,7 +241,7 @@
     let
       host = self.nixosConfigurations.nixos.config;
       sessions = host.services.displayManager.sessionData.sessionNames;
-      home = self.homeConfigurations.jokyv.config;
+      home = self.homeConfigurations."jokyv@nixos-niri-development".config;
     in
     assert host.services.displayManager.regreet.enable;
     assert host.services.displayManager.defaultSession == "niri";
