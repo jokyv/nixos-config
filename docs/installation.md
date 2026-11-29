@@ -14,8 +14,24 @@ See [Host, User, and Output Naming](reference.md#host-user-and-output-naming) fo
 
 The iMac uses **standalone Home Manager**, not the NixOS installer below. It does not change the macOS login shell, system settings, or other accounts.
 
-1. Install [Nix for macOS](https://nix.dev/install-nix.html) and open a new Terminal window. Confirm that `uname -m` prints `arm64`, `whoami` prints `jokyv`, and `echo "$HOME"` prints `/Users/jokyv`. Use a native Terminal session, not Rosetta.
-2. Clone the repo and build the pinned Home Manager generation without activating it:
+### Before leaving Linux
+
+1. Push or transfer the `nixos-config` and `agent-dotfiles` commits you need. Check for local-only branches, dirty
+   worktrees, and untracked project files; cloning won't recover them.
+2. Make an encrypted backup of local-only projects, `~/agent-plans`, `~/dot`, `~/scripts`, and any Herdr sessions or agent
+   history you want to keep. Keep the SOPS age key in an encrypted backup outside Git. Set up Git and agent credentials
+   on the Mac rather than copying Linux's Git credential store.
+3. Verify the Obsidian vault and its latest changes are backed up, even if the vault also has a Git remote.
+
+### First boot and Home Manager
+
+1. In macOS Setup Assistant, use `jokyv` as the account name (the short name, not the display name). If the Mac is
+   already set up, verify the existing account before continuing. In a native Terminal session, `uname -m` must print
+   `arm64`, `whoami` must print `jokyv`, and `echo "$HOME"` must print `/Users/jokyv`. If the account or home differs,
+   adjust the profile for the actual account before activation. Don't build under Rosetta.
+2. Set up [FileVault](https://support.apple.com/guide/mac-help/protect-data-on-your-mac-with-filevault-mh11785/mac) and
+   save any recovery key somewhere safe off the Mac. Install [Nix for macOS](https://nix.dev/install-nix.html), open a
+   new Terminal window, then clone and build the pinned Home Manager generation without activating it:
 
    ```sh
    git clone https://github.com/jokyv/nixos-config.git ~/nixos-config
@@ -24,7 +40,8 @@ The iMac uses **standalone Home Manager**, not the NixOS installer below. It doe
      --no-link --print-out-paths '.#homeConfigurations."jokyv@mac-hm".activationPackage')
    ```
 
-3. Back up or reconcile existing managed dotfiles (including Bash and Git settings). When ready, apply the successful build from the same shell:
+3. Back up or reconcile existing managed dotfiles (including Bash and Git settings). Only after a successful build,
+   apply the generation from the same shell:
 
    ```sh
    "$generation/activate"
@@ -38,10 +55,52 @@ The iMac uses **standalone Home Manager**, not the NixOS installer below. It doe
    "$bash_package/bin/bash" -l
    ```
 
-5. Install [Bun](https://bun.com/docs/installation), [Node.js](https://nodejs.org/en/download), [Pi](https://www.npmjs.com/package/@earendil-works/pi-coding-agent), and [OMP](https://github.com/can1357/oh-my-pi) separately using their installation instructions. The profile adds `~/.bun/bin` to the Bash path. Migrate any needed personal scripts, templates, and projects separately; shell startup does not require `~/scripts` or `~/dot`. Set up credentials on the Mac without storing them in this repo.
-6. In a managed Bash session, verify `gh --version`, `uv --version`, and `command -v bun node pi omp`. Check that `echo "$BASH_VERSION"` reports modern Bash and that `Ctrl-R` opens Lig history. The profile has been evaluated on Linux; this native check is still required before relying on it.
+5. Install [Bun](https://bun.com/docs/installation), [Node.js](https://nodejs.org/en/download),
+   [Pi](https://www.npmjs.com/package/@earendil-works/pi-coding-agent), and
+   [OMP](https://github.com/can1357/oh-my-pi) separately using their installation instructions. The profile adds
+   `~/.bun/bin` to the Bash path.
 
-After the first activation, pull the repo and run `just mac-dev` from the checkout to apply updates. To build before activating, use steps 2–3 instead. See [configuration structure](configuration-structure.md) for Linux and Mac profile differences.
+### Restore and verify
+
+1. Run `gh auth login` if needed, then `gh auth status`. If you use SSH remotes, register a Mac SSH key and run
+   `git ls-remote git@github.com:jokyv/agent-dotfiles.git HEAD` to verify access.
+2. Clone [agent-dotfiles](https://github.com/jokyv/agent-dotfiles) into `~/agent-dotfiles`. For Pi, merge
+   `pi/settings.json` into `~/.pi/agent/settings.json`; add `~/agent-dotfiles/pi/extensions` to `extensions` and
+   `~/agent-dotfiles/skills` to `skills`.
+
+   For OMP, copy or merge `omp/config.yml` into the local config (default: `~/.omp/agent/config.yml`). Replace
+   `skills.customDirectories` in the local copy with paths under the Mac checkout. For the default account and
+   checkout:
+
+   ```yaml
+   skills:
+     customDirectories:
+       - /Users/jokyv/agent-dotfiles/skills/engineering
+       - /Users/jokyv/agent-dotfiles/skills/experimental
+       - /Users/jokyv/agent-dotfiles/skills/personal
+       - /Users/jokyv/agent-dotfiles/skills/productivity
+       - /Users/jokyv/agent-dotfiles/skills/wiki
+   ```
+
+3. In managed Bash, check `echo "$BASH_VERSION"` reports modern Bash and `Ctrl-R` opens Lig history. Run `uv --version`
+   and `command -v bun node pi omp`. Start `herdr` and open a pane to check that it launches the managed Bash. Sign in to
+   Pi and OMP, and confirm a shared skill such as `/skill:git-commit` appears in their command menus. Linux evaluation
+   does not replace this native smoke test.
+   If you use Gmail tooling, reauthorize `gog` and run `gog auth doctor --check`.
+4. Restore projects, personal scripts, and private plans from backup. Neither `~/scripts` nor `~/dot` is required for
+   shell startup. Install Obsidian, open the restored vault, and verify your latest notes. The Linux systemd notes sync
+   isn't part of this profile; confirm a manual sync or your chosen Mac replacement works before retiring Linux.
+5. Set up an [encrypted Time Machine backup](https://support.apple.com/en-us/104984) without reusing the only copy of the
+   Linux backup. Restore a sample file from the Linux backup on the Mac to confirm it's readable.
+
+After the first activation, pull the repo and run `just mac-dev` from the checkout to apply updates. To build before
+activating, use steps 2–3 under [First boot and Home Manager](#first-boot-and-home-manager). See
+[configuration structure](configuration-structure.md) for Linux and Mac profile differences.
+
+### Retire Linux
+
+Keep the Linux machine intact until the native checks pass, your projects and notes are accessible, and the backup
+restore test succeeds. Do not wipe the old disk before those checks pass.
 
 ## Installer interface
 
