@@ -70,11 +70,17 @@ dry:
 # Prefetch home + system closures for faster rebuilds
 [group('maintenance')]
 prefetch:
-    @echo "[INFO] Warming Home Manager build cache..."
-    @nix build --accept-flake-config --extra-experimental-features "nix-command flakes" --no-link '.#homeConfigurations."jokyv@nixos-niri-development".activationPackage'
-    @echo "[INFO] Warming NixOS system build cache..."
-    @nix build --accept-flake-config --extra-experimental-features "nix-command flakes" --no-link .#nixosConfigurations.nixos.config.system.build.toplevel
-    @echo "[SUCCESS] Build cache warm-up completed"
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mkdir -p "$HOME/.cache"
+    exec 9>>"$HOME/.cache/nix-prefetch.lock"
+    echo "[INFO] Waiting for any other prefetch job to finish..."
+    flock 9
+    echo "[INFO] Warming Home Manager build cache..."
+    nix build --accept-flake-config --extra-experimental-features "nix-command flakes" --no-link '.#homeConfigurations."jokyv@nixos-niri-development".activationPackage'
+    echo "[INFO] Warming NixOS system build cache..."
+    nix build --accept-flake-config --extra-experimental-features "nix-command flakes" --no-link .#nixosConfigurations.nixos.config.system.build.toplevel
+    echo "[SUCCESS] Build cache warm-up completed"
 
 # Run tests
 [group('dev')]
