@@ -49,6 +49,8 @@
       # inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    luciole.url = "github:noctalia-dev/luciole/cachix";
+
     stylix = {
       url = "github:danth/stylix";
       inputs.nixpkgs.follows = "nixpkgs";

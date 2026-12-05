@@ -132,7 +132,7 @@ in
           Mod+Ctrl+L { move-column-right; }
           Mod+Ctrl+U { move-column-to-workspace-down; }
           Mod+D repeat=false { spawn "discord"; }
-          Mod+E { spawn "nautilus"; }
+          Mod+E { spawn "luciole"; }
           Mod+Equal { set-column-width "+10%"; }
           Mod+Escape { toggle-overview; }
           Mod+F { maximize-column; }

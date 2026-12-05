@@ -133,6 +133,7 @@ in
     # System services
     fwupd.enable = true;
     fstrim.enable = true;
+    gvfs.enable = true;
 
     # Bluetooth
     blueman.enable = true;

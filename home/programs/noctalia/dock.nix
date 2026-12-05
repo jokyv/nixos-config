@@ -36,7 +36,7 @@
       pinned = [
         "firefox"
         "foot"
-        "nautilus"
+        "dev.noctalia.luciole"
         "discord"
         "obsidian"
       ];

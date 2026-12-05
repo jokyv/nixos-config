@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ inputs, pkgs, ... }:
 
 {
   imports = [
@@ -7,7 +7,15 @@
     ../programs/niri.nix
     ../programs/noctalia
     ../programs/wlsunset.nix
+    inputs.luciole.homeModules.default
   ];
+
+  programs.luciole.enable = true;
+
+  xdg.configFile."niri-mimeapps.list".text = ''
+    [Default Applications]
+    inode/directory=dev.noctalia.luciole.desktop;
+  '';
 
   home.packages = with pkgs; [
     cliphist
