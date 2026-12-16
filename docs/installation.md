@@ -192,6 +192,9 @@ disk.device = "/dev/disk/by-id/<target-disk>";
 
 Do not use `/dev/nvme0n1` on a different machine. Confirm selected path names intended physical disk. Disko format is destructive.
 
+Choose `disk.filesystem = "btrfs";` (default) or `disk.filesystem = "ext4";`. Both support `disk.useLuks = true;` for
+root encryption. Swap encryption is independent. Ext4 uses `ext4.filesystemLabel` and `ext4.mountOptions`.
+
 ### 4. Partition, format, and mount
 
 ```bash
@@ -208,9 +211,10 @@ findmnt -R /mnt
 lsblk -f
 ```
 
-Expected mounts include `/mnt`, `/mnt/boot`, `/mnt/home`, `/mnt/nix`, and `/mnt/var` when configured by Disko.
+Verify the root filesystem at `/mnt` and the EFI partition at `/mnt/boot`. With LUKS, the root should be on
+`/dev/mapper/<disk.luks.name>`. Ext4 uses one root filesystem, so `home`, `nix`, and `var` are ordinary directories.
 
-Expected Btrfs subvolumes:
+The default Btrfs layout mounts these subvolumes under `/mnt`:
 
 ```text
 @      /
@@ -242,7 +246,11 @@ lsblk -f
 systemctl --failed
 ```
 
-Clone repository into primary user home after first login. Future runtime rebuilds use:
+Clone the repository into the primary user's home after first login. Before the first runtime rebuild, regenerate and
+review `hosts/jokyv/hardware-configuration.nix` with `sudo nixos-generate-config --show-hardware-config`. Check the
+new filesystem UUIDs, root type and any LUKS mapping. The checked-in hardware file describes the previous Btrfs layout.
+
+Future runtime rebuilds use:
 
 ```bash
 sudo nixos-rebuild switch --flake ~/nixos-config#nixos

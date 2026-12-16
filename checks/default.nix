@@ -6,7 +6,55 @@
   system,
 }:
 
+let
+  # Build Disko scripts for a fictitious disk, without executing them.
+  installerCheck =
+    filesystem: useLuks:
+    let
+      defaults = import ../install/jokyv.nix;
+      settings = defaults // {
+        disk = defaults.disk // {
+          inherit filesystem useLuks;
+          device = "/dev/disk/by-id/installer-test";
+        };
+        ext4 = {
+          filesystemLabel = "test-root";
+          mountOptions = [
+            "noatime"
+            "errors=remount-ro"
+          ];
+        };
+      };
+      installer = self.nixosConfigurations.jokyv-install.extendModules {
+        specialArgs.installConfig = settings;
+      };
+      inherit (installer) config;
+      root = config.fileSystems."/";
+      partition = config.disko.devices.disk.main.content.partitions.root.content;
+      content = if useLuks then partition.content else partition;
+    in
+    assert root.fsType == filesystem;
+    assert (root.device == "/dev/mapper/${settings.disk.luks.name}") == useLuks;
+    assert builtins.hasAttr settings.disk.luks.name config.boot.initrd.luks.devices == useLuks;
+    assert
+      content.extraArgs == [
+        "-L"
+        settings.${filesystem}.filesystemLabel
+      ];
+    assert
+      filesystem == "ext4"
+      -> builtins.all (opt: builtins.elem opt root.options) settings.ext4.mountOptions;
+    assert filesystem == "btrfs" -> builtins.elem "subvol=@" root.options;
+    assert config.services.btrfs.autoScrub.enable == (filesystem == "btrfs");
+    assert (config.systemd.services ? "btrfs-scrub@") == (filesystem == "btrfs");
+    config.system.build.diskoScript;
+in
 {
+  installer-ext4 = installerCheck "ext4" false;
+  installer-ext4-luks = installerCheck "ext4" true;
+  installer-btrfs = installerCheck "btrfs" false;
+  installer-btrfs-luks = installerCheck "btrfs" true;
+
   gnome-policy =
     let
       gnome = nixpkgs.lib.nixosSystem {

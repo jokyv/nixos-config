@@ -1,7 +1,7 @@
-{ lib, installConfigFile, ... }:
+{ lib, installConfig, ... }:
 
 let
-  cfg = import installConfigFile;
+  cfg = installConfig;
 
   device = cfg.disk.device;
 
@@ -13,6 +13,30 @@ let
         (value.options or [ ]) ++ lib.optionals (value ? compression) [ "compress=${value.compression}" ];
     }
   ) cfg.btrfs.subvolumes;
+
+  rootContent =
+    if cfg.disk.filesystem == "btrfs" then
+      {
+        type = "btrfs";
+        extraArgs = [
+          "-L"
+          cfg.btrfs.filesystemLabel
+        ];
+        subvolumes = btrfsSubvolumes;
+      }
+    else if cfg.disk.filesystem == "ext4" then
+      {
+        type = "filesystem";
+        format = "ext4";
+        mountpoint = "/";
+        extraArgs = [
+          "-L"
+          cfg.ext4.filesystemLabel
+        ];
+        inherit (cfg.ext4) mountOptions;
+      }
+    else
+      throw "Unsupported disk.filesystem '${cfg.disk.filesystem}': expected btrfs or ext4";
 
   partitions = {
     ESP = {
@@ -33,29 +57,10 @@ let
           {
             type = "luks";
             name = cfg.disk.luks.name;
-            content = {
-              type = cfg.disk.filesystem;
-              extraArgs = lib.optionals (cfg.disk.filesystem == "btrfs") [
-                "-L"
-                cfg.btrfs.filesystemLabel
-              ];
-              subvolumes = lib.optionalAttrs (cfg.disk.filesystem == "btrfs") btrfsSubvolumes;
-            };
+            content = rootContent;
           }
         else
-          {
-            type = cfg.disk.filesystem;
-            extraArgs =
-              lib.optionals (cfg.disk.filesystem == "btrfs") [
-                "-L"
-                cfg.btrfs.filesystemLabel
-              ]
-              ++ lib.optionals (cfg.disk.filesystem == "ext4") [
-                "-L"
-                cfg.ext4.filesystemLabel
-              ];
-            subvolumes = lib.optionalAttrs (cfg.disk.filesystem == "btrfs") btrfsSubvolumes;
-          };
+          rootContent;
     };
   }
   // lib.optionalAttrs (cfg.disk.swapSize != null) {

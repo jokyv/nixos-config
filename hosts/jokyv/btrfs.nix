@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   primaryUser ? "jokyv",
   ...
@@ -8,8 +9,6 @@
   # ---------------------------------------------
   # BTRFS Filesystem Settings
   # ---------------------------------------------
-  # This assumes you are using BTRFS for your filesystems.
-  # These settings help with maintaining the filesystem's health and performance.
 
   # These UID-specific cache mounts belong only to the original host.
   fileSystems = lib.mkIf (primaryUser == "jokyv") {
@@ -38,7 +37,7 @@
 
   # Enable automatic BTRFS scrubbing to detect and repair data corruption
   services.btrfs.autoScrub = {
-    enable = true;
+    enable = (config.fileSystems."/".fsType or null) == "btrfs";
     interval = "monthly"; # Scrub the filesystem once per month
     fileSystems = [ "/" ]; # Scrub the root filesystem
   };

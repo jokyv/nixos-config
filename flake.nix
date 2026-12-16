@@ -204,7 +204,7 @@
             inherit inputs;
             hostModule = ./hosts/jokyv/default.nix;
             installerHardwareModule = ./hosts/jokyv/installer-hardware.nix;
-            installConfigFile = ./install/jokyv.nix;
+            installConfig = import ./install/jokyv.nix;
           };
           modules = [
             ./install/default.nix
