@@ -1,3 +1,5 @@
+{ config, ... }:
+
 {
   networking = {
     hostName = "nixos";
@@ -7,6 +9,11 @@
       "8.8.8.8"
     ]; # Reliable DNS
     enableIPv6 = true; # Keep IPv6 enabled
+
+    # Keep the NixOS input chain independent of Tailscale's iptables ACCEPT rules.
+    nftables.enable = true;
+    firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts =
+      config.services.openssh.ports;
   };
 
   # Private network access for Herdr remote connections.

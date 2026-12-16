@@ -32,12 +32,40 @@
     assert !(builtins.elem "/home/dora/.bun/bin" config.home-manager.users.dora.home.sessionPath);
     assert !config.services.openssh.enable;
     assert !(builtins.elem 22 config.networking.firewall.allowedTCPPorts);
+    assert
+      !(builtins.elem 22 (config.networking.firewall.interfaces.tailscale0.allowedTCPPorts or [ ]));
     assert !config.system.autoUpgrade.enable;
     assert !config.systemd.timers.prefetch-system-closure.enable;
     assert !config.systemd.paths.prefetch-system-closure.enable;
     assert !(builtins.hasAttr "/home/jokyv/.cache/fontconfig" config.fileSystems);
     assert !(builtins.hasAttr "/home/jokyv/.cache/mesa_shader_cache" config.fileSystems);
     pkgs.runCommand "gnome-policy-check" { } ''
+      touch "$out"
+    '';
+
+  ssh-policy =
+    let
+      host = self.nixosConfigurations.nixos.config;
+      inherit (host.services) openssh tailscale;
+      inherit (host.networking) firewall;
+      allowsSSH =
+        rules:
+        builtins.elem 22 rules.allowedTCPPorts
+        || builtins.any (range: range.from <= 22 && range.to >= 22) rules.allowedTCPPortRanges;
+    in
+    assert openssh.enable && tailscale.enable && firewall.enable;
+    assert openssh.ports == [ 22 ] && !openssh.openFirewall;
+    assert openssh.settings.AuthenticationMethods == "publickey";
+    assert !openssh.settings.PasswordAuthentication && !openssh.settings.KbdInteractiveAuthentication;
+    assert openssh.settings.PermitRootLogin == "no";
+    assert firewall.backend == "nftables";
+    assert !(allowsSSH firewall);
+    assert firewall.trustedInterfaces == [ "lo" ];
+    assert
+      builtins.attrNames (pkgs.lib.filterAttrs (_: allowsSSH) firewall.interfaces) == [
+        tailscale.interfaceName
+      ];
+    pkgs.runCommand "ssh-policy-check" { } ''
       touch "$out"
     '';
 

@@ -148,11 +148,13 @@
     # SSH server for remote access.
     openssh = {
       enable = true;
+      openFirewall = false; # The main host allows SSH only on the Tailscale interface.
       settings = {
-        PasswordAuthentication = false; # Disable password auth (use keys only)
-        PermitRootLogin = "no"; # Disable root login over SSH
+        AuthenticationMethods = "publickey";
+        PasswordAuthentication = false;
+        KbdInteractiveAuthentication = false;
+        PermitRootLogin = "no";
       };
-      openFirewall = true; # Allow SSH through the firewall.
     };
 
     # Antivirus engine

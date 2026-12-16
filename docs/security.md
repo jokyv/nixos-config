@@ -39,6 +39,40 @@ This is a security baseline for current `nixos` host. It records current capabil
 - `split_lock_detect=off` is configured for performance and needs a later security review.
 - Auditd is configured with 50 MiB files, ten-file rotation, low-space thresholds, and sudo-entry monitoring. It must be validated after deployment.
 
+## SSH over Tailscale (#41)
+
+On `nixos`, use standard OpenSSH with a public key over Tailscale, not Tailscale SSH. New remote connections to TCP 22
+are allowed only on `tailscale0`, for both IPv4 and IPv6. The native nftables firewall evaluates traffic independently of
+Tailscale's iptables rules. The interface is not trusted wholesale. OpenSSH can still listen on wildcard addresses;
+the firewall restricts ingress. Dora's SSH server stays disabled.
+
+### Connect and verify
+
+1. Keep a local console available. Check `tailscale status` on both devices, allow the client to reach TCP 22 in the
+   tailnet policy and confirm its public key is in `~/.ssh/authorized_keys` for `jokyv`. On the PC, get the tunnel addresses
+   with `tailscale ip -4` and `tailscale ip -6`. On the client, set `TS4` and `TS6` to those addresses. **Before switching**,
+   try `ssh -o PreferredAuthentications=publickey "jokyv@$TS4"` and repeat for `TS6`. Verify the host key fingerprint
+   against the PC's console on first use.
+2. Run `just switch-nh` at the PC. Both commands below should succeed from the client using fresh connections:
+
+   ```bash
+   ssh -4 -o ControlPath=none -o BatchMode=yes "jokyv@$TS4" true
+   ssh -6 -o ControlPath=none -o BatchMode=yes "jokyv@$TS6" true
+   ```
+
+3. From a separate LAN device, repeat with the PC's LAN addresses. From outside the home network without Tailscale,
+   check your own public IPv4 and the PC's global IPv6 address where available. Direct connections must not reach
+   OpenSSH. A host-key prompt or authentication rejection means the server was reachable. Check the router for any
+   port forwards to TCP 22 and IPv6 inbound exceptions. Record unavailable paths as untested, not blocked.
+
+The isolated IPv4/IPv6 checks used virtual interfaces and temporary keys. They do not verify the real tailnet, router
+or an external connection.
+
+### Recover locally
+
+Check `systemctl status tailscaled sshd nftables`, `tailscale status` and the authorized key. If necessary, boot the
+previous NixOS generation from systemd-boot. Older generations may reopen SSH on all interfaces.
+
 ## Rollout order
 
 1. Test and record recovery USB procedure.
