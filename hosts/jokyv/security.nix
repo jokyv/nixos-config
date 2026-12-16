@@ -190,7 +190,9 @@
         environment.LANG = "C.UTF-8";
         script = ''
           report="/var/log/audit-reports/vulnix-$(date +%s).json"
-          ${pkgs.vulnix}/bin/vulnix --system --json > "$report" || true
+          # Exit 2 can mean findings or a runtime error. Only publish a valid report.
+          ${pkgs.vulnix}/bin/vulnix --system --json > "$report" || [ "$?" -eq 2 ]
+          ${pkgs.jq}/bin/jq -e 'type == "array"' "$report" >/dev/null
           ln -sfn "$report" /var/log/audit-reports/vulnix-latest.json
         '';
       };

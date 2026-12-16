@@ -1,6 +1,7 @@
 {
   config,
   inputs,
+  lib,
   pkgs,
   primaryUser ? "jokyv",
   ...
@@ -8,6 +9,7 @@
 
 let
   repoDir = "/home/${primaryUser}/nixos-config";
+  reportFailure = [ "maintenance-failed@%N.service" ];
   prefetchSystem = pkgs.writeShellScriptBin "prefetch-system-closure" ''
     ${pkgs.coreutils}/bin/mkdir -p "/home/${primaryUser}/.cache"
     exec ${pkgs.util-linux}/bin/flock "/home/${primaryUser}/.cache/nix-prefetch.lock" \
@@ -75,10 +77,22 @@ in
   };
 
   systemd = {
+    services.nixos-upgrade = lib.mkIf config.system.autoUpgrade.enable {
+      onFailure = reportFailure;
+    };
+    services.nix-gc.onFailure = reportFailure;
+    services.nix-optimise.onFailure = reportFailure;
+    services."btrfs-scrub@" = lib.mkIf config.services.btrfs.autoScrub.enable {
+      onFailure = reportFailure;
+    };
+    services.fstrim.onFailure = reportFailure;
+    services.clamav-freshclam.onFailure = reportFailure;
+    services.vulnix-audit.onFailure = reportFailure;
+
     services.prefetch-system-closure = {
       after = [ "network-online.target" ];
       wants = [ "network-online.target" ];
-      onFailure = [ "prefetch-system-closure-failed.service" ];
+      onFailure = reportFailure;
       serviceConfig = {
         Type = "oneshot";
         User = primaryUser;
@@ -86,16 +100,17 @@ in
       };
     };
 
-    services.prefetch-system-closure-failed = {
-      description = "Notify about NixOS prefetch failure";
+    services."maintenance-failed@" = {
+      description = "Report failure of %i.service";
+      scriptArgs = "%i.service";
       serviceConfig = {
         Type = "oneshot";
         User = primaryUser;
       };
       script = ''
         export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(${pkgs.coreutils}/bin/id -u)/bus"
-        exec ${pkgs.libnotify}/bin/notify-send --urgency=critical \
-          "NixOS prefetch failed" "Check: journalctl -u prefetch-system-closure.service"
+        ${pkgs.libnotify}/bin/notify-send --urgency=critical "$1 failed" "Check: journalctl -u $1" ||
+          echo "<3>$1 failed. Check: journalctl -u $1" >&2
       '';
     };
 
@@ -123,12 +138,16 @@ in
     enable = true;
     dates = "Sat 11:00";
     allowReboot = false;
+    # Refresh only nixpkgs for the deployed snapshot. The store is read-only;
+    # leave channel updates and changes to the checkout's flake.lock out of this job.
     flake = inputs.self.outPath;
+    upgrade = false;
     flags = [
-      "--update"
+      "--override-input"
       "nixpkgs"
+      (import ../../flake.nix).inputs.nixpkgs.url
+      "--no-write-lock-file"
       "-L"
-      "--commit-lock-file"
     ];
     randomizedDelaySec = "45min";
     persistent = true;

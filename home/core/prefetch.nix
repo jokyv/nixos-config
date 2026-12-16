@@ -24,21 +24,12 @@ in
     services.prefetch-home-closure = {
       Unit = {
         Description = "Prefetch Home Manager closure";
-        OnFailure = [ "prefetch-home-closure-failed.service" ];
         After = [ "network-online.target" ];
         Wants = [ "network-online.target" ];
       };
       Service = {
         Type = "oneshot";
         ExecStart = "${prefetchHome}/bin/prefetch-home-closure";
-      };
-    };
-
-    services.prefetch-home-closure-failed = {
-      Unit.Description = "Notify about Home Manager prefetch failure";
-      Service = {
-        Type = "oneshot";
-        ExecStart = ''${pkgs.libnotify}/bin/notify-send --urgency=critical "Home Manager prefetch failed" "Check: journalctl --user -u prefetch-home-closure.service"'';
       };
     };
 

@@ -8,31 +8,29 @@
 let
   vaultPathFile = config.sops.secrets.notes_path.path;
 
-  git-sync-notes-script = pkgs.writeShellScriptBin "git-sync-notes" ''
-    set -euo pipefail
+  git-sync-notes-script = pkgs.writeShellApplication {
+    name = "git-sync-notes";
+    runtimeInputs = with pkgs; [
+      coreutils
+      git
+      git-crypt
+      libnotify
+      openssh
+    ];
+    inheritPath = false;
+    text = syncNotes;
+  };
 
+  syncNotes = ''
     log() {
       echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" >&2
     }
 
-    # Check network connectivity with retries
-    wait_for_network() {
-      local max_attempts=5
-      local attempt=1
-      while [ $attempt -le $max_attempts ]; do
-        if ping -c 1 -W 2 github.com >/dev/null 2>&1; then
-          log "Network is online"
-          return 0
-        fi
-        log "Network check failed (attempt $attempt/$max_attempts), waiting 3 seconds..."
-        sleep 3
-        attempt=$((attempt + 1))
-      done
-      log "Network is not available after $max_attempts attempts"
-      return 1
-    }
+    if ! VAULT=$(tr -d '\n' < "${vaultPathFile}") || [ -z "$VAULT" ]; then
+      log "ERROR: SOPS secret notes_path is missing, unreadable, or empty"
+      exit 1
+    fi
 
-    VAULT=$(tr -d '\n' < "${vaultPathFile}")
     # If VAULT is not absolute, prepend $HOME
     case "$VAULT" in
       /*) : ;;
@@ -41,17 +39,10 @@ let
 
     if [ ! -d "$VAULT/.git" ]; then
       log "ERROR: Vault directory '$VAULT' is not a git repository"
-      notify-send -u critical "Git sync FAILED" "Vault is not a git repository: $VAULT" 2>/dev/null || true
       exit 1
     fi
 
     cd "$VAULT"
-
-    # Wait for network before proceeding
-    if ! wait_for_network; then
-      notify-send -u critical "Git sync FAILED" "Network unavailable – cannot sync" 2>/dev/null || true
-      exit 1
-    fi
 
     branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "main")
     log "Current branch: $branch"
@@ -70,7 +61,6 @@ let
 
     if [ $fetch_success -ne 1 ]; then
       log "ERROR: Git fetch failed after $fetch_attempts attempts"
-      notify-send -u critical "Git sync FAILED" "Could not fetch from remote" 2>/dev/null || true
       exit 1
     fi
 
@@ -86,7 +76,7 @@ let
 
     if [ $needs_commit -eq 0 ] && [ $needs_pull -eq 0 ] && [ $needs_push -eq 0 ]; then
       log "Already synchronized – nothing to do"
-      notify-send -u low "Git sync" "Already synchronized – nothing to do"
+      notify-send -u low "Git sync" "Already synchronized – nothing to do" 2>/dev/null || true
       exit 0
     fi
 
@@ -107,7 +97,6 @@ let
       log "Pulling changes from origin/$branch..."
       if ! git rebase "origin/$branch"; then
         log "ERROR: Rebase failed"
-        notify-send -u critical "Git sync FAILED" "Rebase conflict in notes vault" 2>/dev/null || true
         exit 1
       fi
     fi
@@ -116,7 +105,6 @@ let
       log "Pushing to origin/$branch..."
       if ! git push origin "$branch"; then
         log "ERROR: Push failed"
-        notify-send -u critical "Git sync FAILED" "Push failed in notes vault" 2>/dev/null || true
         exit 1
       fi
     fi
@@ -140,16 +128,16 @@ in
   systemd.user.services.git-sync-notes = {
     Unit = {
       Description = "Auto-commit and push Obsidian vault changes to GitHub";
-      After = [ "network-online.target" ];
+      After = [
+        "network-online.target"
+        "sops-nix.service"
+      ];
       Wants = [ "network-online.target" ];
     };
     Service = {
       Type = "oneshot";
+      Environment = [ "GIT_TERMINAL_PROMPT=0" ];
       ExecStart = "${git-sync-notes-script}/bin/git-sync-notes";
-      # Ensure the environment includes Nix-profile and system binaries
-      Environment = [
-        "PATH=${config.home.profileDirectory}/bin:/run/current-system/sw/bin"
-      ];
     };
   };
 

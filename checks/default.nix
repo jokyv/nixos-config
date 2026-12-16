@@ -7,6 +7,14 @@
 }:
 
 let
+  # Run the service's actual command with a build-local file in place of the SOPS secret.
+  notesService =
+    (import ../home/programs/git-sync-notes.nix {
+      inherit pkgs;
+      inherit (pkgs) lib;
+      config.sops.secrets.notes_path.path = "./vault-location";
+    }).systemd.user.services.git-sync-notes;
+
   # Build Disko scripts for a fictitious disk, without executing them.
   installerCheck =
     filesystem: useLuks:
@@ -54,6 +62,49 @@ in
   installer-ext4-luks = installerCheck "ext4" true;
   installer-btrfs = installerCheck "btrfs" false;
   installer-btrfs-luks = installerCheck "btrfs" true;
+
+  git-sync-notes = pkgs.runCommand "git-sync-notes-check" { nativeBuildInputs = [ pkgs.git ]; } ''
+    export HOME="$TMPDIR/home" GIT_ALLOW_PROTOCOL=file
+    mkdir -p "$HOME"
+    git config --global user.name 'Notes test'
+    git config --global user.email 'notes@example.invalid'
+    git init -b main peer
+    git -C peer commit --allow-empty -m 'Initial vault'
+    git clone --bare peer origin.git
+    git clone origin.git "$HOME/vault"
+    echo vault > vault-location
+
+    # Another device pushed a note while this vault had a local edit.
+    echo remote > peer/remote.md
+    git -C peer add remote.md
+    git -C peer commit -m 'Add remote note'
+    git -C peer push "$PWD/origin.git" main
+    echo local > "$HOME/vault/local.md"
+    ${notesService.Service.ExecStart}
+
+    grep -Fx remote "$HOME/vault/remote.md"
+    git --git-dir=origin.git show main:local.md | grep -Fx local
+    test "$(git -C "$HOME/vault" rev-parse HEAD)" = "$(git --git-dir=origin.git rev-parse main)"
+    touch "$out"
+  '';
+
+  git-sync-notes-missing-secret =
+    assert builtins.elem "sops-nix.service" notesService.Unit.After;
+    pkgs.runCommand "git-sync-notes-missing-secret-check" { } ''
+      export HOME="$TMPDIR/home" GIT_ALLOW_PROTOCOL=file
+      mkdir -p "$HOME"
+      expect_missing_secret() {
+        if ${notesService.Service.ExecStart} 2>sync.log || ! grep -qF notes_path sync.log; then
+          echo 'Expected sync to fail with a notes_path error' >&2
+          exit 1
+        fi
+      }
+
+      expect_missing_secret
+      : > vault-location
+      expect_missing_secret
+      touch "$out"
+    '';
 
   gnome-policy =
     let
