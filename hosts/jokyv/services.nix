@@ -123,10 +123,9 @@ let
 in
 {
   services = {
-    displayManager.regreet = {
+    displayManager.noctalia-greeter = {
       enable = true;
-      # Keep the greeter dark without the image-loading path that caused freezes.
-      settings.GTK.application_prefer_dark_theme = true;
+      settings.session.default = "niri";
     };
 
     # System services

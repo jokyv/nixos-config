@@ -370,8 +370,9 @@ in
       sessions = host.services.displayManager.sessionData.sessionNames;
       home = self.homeConfigurations."jokyv@nixos-niri-development".config;
     in
-    assert host.services.displayManager.regreet.enable;
-    assert host.services.displayManager.defaultSession == "niri";
+    assert host.services.displayManager.noctalia-greeter.enable;
+    assert host.services.greetd.enable;
+    assert host.services.displayManager.noctalia-greeter.settings.session.default == "niri";
     assert builtins.elem "niri" sessions;
     assert builtins.elem "gnome" sessions;
     assert builtins.elem "gnome-console" (map pkgs.lib.getName host.environment.systemPackages);
